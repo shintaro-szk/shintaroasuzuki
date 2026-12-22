@@ -3,76 +3,41 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { CopyEmailButton } from "@/components/copy-email";
+import { ConnectButton } from "@/components/connect";
 import { Icons } from "@/components/icons";
+import { Logo } from "@/components/logo";
 import { ThemeToggle } from "@/components/theme";
-import { LOCATION, NAME, POSTS, PROJECTS, SOCIAL_LINKS, TIMEZONE, WORK_LINKS } from "@/lib/data";
-
-type NavItem = { href: string; label: string; icon: "blog" | "links" | "projects" | "about"; count?: number };
-
-const GROUPS: { title: string; items: NavItem[] }[] = [
-  {
-    title: "Explore",
-    items: [
-      { href: "/blog", label: "Blog", icon: "blog", count: POSTS.length || undefined },
-      // The extra one is the email row.
-      { href: "/links", label: "Links", icon: "links", count: WORK_LINKS.length + SOCIAL_LINKS.length + 1 },
-    ],
-  },
-  {
-    title: "Portfolio",
-    items: [
-      { href: "/projects", label: "Projects", icon: "projects", count: PROJECTS.length },
-      { href: "/about", label: "More about me", icon: "about" },
-    ],
-  },
-];
-
-// Grid position of the solid square, in banner squares. Home matches the banner.
-const HOME = { row: 1, col: 3 };
-// Rows above the first nav group: four empty rows, the name, and the email button.
-const ROWS_ABOVE_NAV = 6;
-
-const NAV_ROW = new Map<string, number>();
-GROUPS.reduce((row, group) => {
-  group.items.forEach((item, i) => NAV_ROW.set(item.href, row + 1 + i));
-  return row + 1 + group.items.length;
-}, ROWS_ABOVE_NAV);
+import { LOCATION, NAME, SECTIONS, TIMEZONE } from "@/lib/data";
 
 const isActive = (pathname: string, href: string) => pathname === href || pathname.startsWith(`${href}/`);
 
-function squarePosition(pathname: string) {
-  for (const [href, row] of NAV_ROW) if (isActive(pathname, href)) return { row, col: 0 };
-  return HOME;
-}
-
-// Marks the current page. It sits on the banner's grid at home and walks to the nav row of any other page.
+// Marks the current page. It waits behind the logo, which is row 0, and walks down to the row of any other page.
 function WalkingSquare({ pathname }: { pathname: string }) {
-  const at = squarePosition(pathname);
-  const [walk, setWalk] = useState({ at, rows: 1, cols: 1 });
-  if (walk.at.row !== at.row || walk.at.col !== at.col) {
-    setWalk({
-      at,
-      rows: Math.max(1, Math.abs(at.row - walk.at.row)),
-      cols: Math.max(1, Math.abs(at.col - walk.at.col)),
-    });
-  }
-  const style = { "--row": at.row, "--col-x": at.col, "--rows": walk.rows, "--cols": walk.cols } as React.CSSProperties;
-  return (
-    <div className="walker" style={style} aria-hidden="true">
-      <div className="walker-row">
-        <div className="walker-col" />
-      </div>
-    </div>
-  );
+  const row = SECTIONS.findIndex((s) => isActive(pathname, s.href)) + 1;
+  const [walk, setWalk] = useState({ row, rows: 1 });
+  if (walk.row !== row) setWalk({ row, rows: Math.abs(row - walk.row) });
+  const style = { "--row": row, "--rows": walk.rows } as React.CSSProperties;
+  return <div className={`walker${row === 0 ? " is-in" : ""}`} style={style} aria-hidden="true" />;
 }
 
 export function Shell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const isHome = pathname === "/";
   const [open, setOpen] = useState(false);
+  const [lastPath, setLastPath] = useState(pathname);
   const menuButton = useRef<HTMLButtonElement>(null);
   const closeButton = useRef<HTMLButtonElement>(null);
+
+  // Any page change closes the drawer, whichever link was used.
+  if (lastPath !== pathname) {
+    setLastPath(pathname);
+    setOpen(false);
+  }
+
+  // The opening belongs to the first view of Home. Without this it would play again on every return.
+  useEffect(() => {
+    if (!isHome) delete document.documentElement.dataset.intro;
+  }, [isHome]);
 
   const close = () => {
     setOpen(false);
@@ -104,45 +69,39 @@ export function Shell({ children }: { children: React.ReactNode }) {
       <aside id="panel" className={`panel${open ? " is-open" : ""}`} aria-label="Site menu">
         <div className="panel-scroll">
           <div className="panel-grid grid-lines">
-            <div className="square square-open" style={{ transform: "translate(calc(var(--cell) * 4), calc(var(--cell) * 2))" }} aria-hidden="true" />
             <WalkingSquare pathname={pathname} />
-            <button ref={closeButton} type="button" className="icon-btn panel-close" aria-label="Close menu" onClick={close}>
+            <Link href="/" className="home-link panel-id" aria-current={isHome ? "page" : undefined} onClick={() => setOpen(false)}>
+              <Logo />{NAME}
+            </Link>
+            <button ref={closeButton} type="button" className="icon-btn panel-close tap" aria-label="Close menu" onClick={close}>
               <Icons.close />
             </button>
-            <div className="panel-top" />
-            <div className="panel-id">
-              <Link href="/" aria-current={isHome ? "page" : undefined} onClick={() => setOpen(false)}>{NAME}</Link>
-            </div>
-            <CopyEmailButton className="panel-cta" withIcon />
             <nav aria-label="Main">
-              {GROUPS.map((group) => (
-                <div key={group.title}>
-                  <p className="nav-label" id={`nav-${group.title}`}>{group.title}</p>
-                  <ul aria-labelledby={`nav-${group.title}`}>
-                    {group.items.map((item) => {
-                      const Icon = Icons[item.icon];
-                      return (
-                        <li key={item.href}>
-                          <Link href={item.href} className="nav-link" aria-current={isActive(pathname, item.href) ? "page" : undefined} onClick={() => setOpen(false)}>
-                            <span className="nav-icon"><Icon /></span>
-                            {item.label}
-                            {item.count !== undefined && <span className="nav-count mono">{String(item.count).padStart(2, "0")}</span>}
-                          </Link>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                </div>
-              ))}
+              <ul>
+                {SECTIONS.map((s) => {
+                  const Icon = Icons[s.icon];
+                  return (
+                    <li key={s.href}>
+                      <Link href={s.href} className="nav-link tap" aria-current={isActive(pathname, s.href) ? "page" : undefined} onClick={() => setOpen(false)}>
+                        <span className="nav-icon"><Icon /></span>
+                        {s.label}
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
             </nav>
           </div>
         </div>
         <div className="panel-foot">
-          <div className="panel-foot-text">
-            <div>{LOCATION}</div>
-            <div className="mono">{TIMEZONE}</div>
+          <ConnectButton />
+          <div className="panel-place">
+            <div>
+              <div>{LOCATION}</div>
+              <div className="mono">{TIMEZONE}</div>
+            </div>
+            <ThemeToggle />
           </div>
-          <ThemeToggle />
         </div>
         <div className="panel-bar" />
       </aside>
@@ -150,19 +109,19 @@ export function Shell({ children }: { children: React.ReactNode }) {
       {open && <div className="scrim" onClick={close} aria-hidden="true" />}
 
       <div className="main" inert={open}>
+        <div className="ticks" aria-hidden="true"><i /><i /></div>
+        <header className="topbar">
+          <button ref={menuButton} type="button" className="icon-btn tap" aria-label="Open menu" aria-expanded={open} aria-controls="panel" onClick={() => setOpen(true)}>
+            <Icons.menu />
+          </button>
+          <Link href="/" className="home-link topbar-name" aria-current={isHome ? "page" : undefined}><Logo />{NAME}</Link>
+          <ThemeToggle />
+        </header>
         {isHome && (
-          <>
-            <div className="topbar">
-              <button ref={menuButton} type="button" className="icon-btn" aria-label="Open menu" aria-expanded={open} aria-controls="panel" onClick={() => setOpen(true)}>
-                <Icons.menu />
-              </button>
-              <span className="topbar-name">{NAME}</span>
-            </div>
-            <div className="hero-grid grid-lines" aria-hidden="true">
-              <div className="square square-solid" />
-              <div className="square square-open" />
-            </div>
-          </>
+          <div className="hero-grid grid-lines" aria-hidden="true">
+            <div className="square square-solid" />
+            <div className="square square-open" />
+          </div>
         )}
         <div className={`main-inner${isHome ? "" : " is-sub"}`}>{children}</div>
         <div className="main-bar" />

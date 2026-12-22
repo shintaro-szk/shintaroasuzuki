@@ -1,5 +1,6 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { IBM_Plex_Mono, Inter } from "next/font/google";
+import { Cursor } from "@/components/cursor";
 import { Shell } from "@/components/shell";
 import { DESCRIPTION, NAME, TAGLINE } from "@/lib/data";
 import "./globals.css";
@@ -12,17 +13,22 @@ export const metadata: Metadata = {
   description: DESCRIPTION,
 };
 
-// Applies the saved theme before the first paint. Without a saved choice the content side is light.
-const THEME_SCRIPT = `(function(){try{if(localStorage.getItem("theme")==="dark")document.documentElement.setAttribute("data-theme","dark")}catch(e){}})()`;
+// Matches --sumi in globals.css: the browser bar on phones continues the top bar, which is dark in both themes.
+export const viewport: Viewport = { themeColor: "#121214" };
+
+// Runs before the first paint. The site is dark unless the visitor chose light before.
+// The opening on Home plays once per visit (see data-intro in globals.css).
+const HEAD_SCRIPT = `(function(){var d=document.documentElement;try{if(localStorage.getItem("theme")==="light")d.setAttribute("data-theme","light");if(!sessionStorage.getItem("intro")){sessionStorage.setItem("intro","1");if(location.pathname==="/")d.setAttribute("data-intro","")}}catch(e){}})()`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" data-theme="light" className={`${sans.variable} ${mono.variable}`} suppressHydrationWarning>
+    <html lang="en" data-theme="dark" className={`${sans.variable} ${mono.variable}`} suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: HEAD_SCRIPT }} />
       </head>
       <body>
         <Shell>{children}</Shell>
+        <Cursor />
       </body>
     </html>
   );

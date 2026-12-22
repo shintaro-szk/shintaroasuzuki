@@ -1,23 +1,19 @@
-import type { Metadata } from "next";
 import Link from "next/link";
-import { Frame, Page, PageHeader } from "@/components/page";
+import { Frame } from "@/components/page";
+import { SectionPage, sectionMetadata } from "@/components/section-page";
 import { POSTS } from "@/lib/data";
 import { formatDate } from "@/lib/dates";
 
-export const metadata: Metadata = {
-  title: "Blog",
-  description: "Notes by Shintaro A. Suzuki on building with AI and cloud.",
-};
+export const metadata = sectionMetadata("/blog");
 
 export default function BlogPage() {
   return (
-    <Page>
-      <PageHeader back={{ href: "/", label: "Home" }} title="Blog" intro="Notes on what I am building and learning." />
+    <SectionPage href="/blog">
       {POSTS.length > 0 ? (
         <ul>
           {POSTS.map((p) => (
             <li key={p.slug}>
-              <Link href={`/blog/${p.slug}`} className="row post-row">
+              <Link href={`/blog/${p.slug}`} className="row post-row tap">
                 <span className="row-body">
                   <time dateTime={p.date} className="small">{formatDate(p.date)}</time>
                   <span className="row-title">{p.title}</span>
@@ -32,6 +28,6 @@ export default function BlogPage() {
           <p>No posts yet. Until the first one, the <Link href="/projects" className="link">project pages</Link> show what I am working on.</p>
         </Frame>
       )}
-    </Page>
+    </SectionPage>
   );
 }

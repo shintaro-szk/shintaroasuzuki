@@ -1,21 +1,16 @@
-import type { Metadata } from "next";
-import { Page, PageHeader } from "@/components/page";
-import { ProjectList } from "@/components/project-list";
+import { ProjectCards, ProjectRows } from "@/components/project-list";
+import { SectionPage, sectionMetadata } from "@/components/section-page";
 import { BUILT, LEARNING } from "@/lib/data";
 
-export const metadata: Metadata = {
-  title: "Projects",
-  description: "Games, web apps and course work by Shintaro A. Suzuki.",
-};
+export const metadata = sectionMetadata("/projects");
 
 export default function ProjectsPage() {
   return (
-    <Page>
-      <PageHeader back={{ href: "/", label: "Home" }} title="Projects" intro="What I have built so far, and the course work I keep in public." />
-      <div className="stack gap-2xl">
-        <ProjectList title="Things I built" projects={BUILT} />
-        <ProjectList title="Learning in the open" projects={LEARNING} />
+    <SectionPage href="/projects">
+      <div className="stack gap-3xl">
+        <ProjectCards title="Things I built" projects={BUILT} preload />
+        <ProjectRows title="Learning in the open" projects={LEARNING} />
       </div>
-    </Page>
+    </SectionPage>
   );
 }

@@ -1,46 +1,33 @@
-import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { Carousel } from "@/components/carousel";
-import { Frame, Page, PageHeader } from "@/components/page";
-import { ABOUT, ABOUT_PHOTOS, EXPERIENCE, LOCATION, NAME, TAGLINE } from "@/lib/data";
+import { SectionPage, sectionMetadata } from "@/components/section-page";
+import { ABOUT, ABOUT_PHOTOS, LINKTREE_URL, LOCATION, NAME, TAGLINE } from "@/lib/data";
 
-export const metadata: Metadata = {
-  title: "About",
-  description: "About Shintaro A. Suzuki: background, roles and experience.",
-};
+export const metadata = sectionMetadata("/about");
 
 export default function AboutPage() {
   return (
-    <Page>
-      <PageHeader back={{ href: "/", label: "Home" }} title="More about me" />
-
-      <section className="stack gap-l">
+    <SectionPage href="/about">
+      <section className="about">
         {ABOUT_PHOTOS.length > 0 ? (
           <Carousel shots={ABOUT_PHOTOS} label="Photos" />
         ) : (
-          <Frame><p>[Photos of you go here]</p></Frame>
+          <div className="portrait corners"><Image src="/avatar.jpg" alt={`Portrait of ${NAME}`} width={400} height={400} sizes="(max-width: 900px) 90vw, 400px" preload /></div>
         )}
-        <div>
-          <p className="identity-name">{NAME}</p>
-          <p className="identity-role mono">{TAGLINE}</p>
-          <p className="small">{LOCATION}</p>
-        </div>
-        {ABOUT.map((p) => <p key={p} className="lead">{p}</p>)}
-        <div><Link href="/links" className="btn">Find me online</Link></div>
-      </section>
-
-      <section>
-        <div className="section-head"><h2 className="section-title">Experience</h2></div>
-        {EXPERIENCE.map((job) => (
-          <div key={job.place} className="job">
-            <div className="job-head">
-              <h3 className="row-title">{job.role}, {job.place}</h3>
-              <span className="count">{job.period}</span>
-            </div>
-            <p className="row-sub">{job.note}</p>
+        <div className="stack gap-l">
+          <div>
+            <p className="identity-name">{NAME}</p>
+            <p className="identity-role mono">{TAGLINE}</p>
+            <p className="small">{LOCATION}</p>
           </div>
-        ))}
+          {ABOUT.map((p) => <p key={p} className="lead">{p}</p>)}
+          <div className="actions">
+            <a href={LINKTREE_URL} target="_blank" rel="noreferrer" className="btn btn-main tap">Let&apos;s connect</a>
+            <Link href="/experience" className="btn tap">See my experience</Link>
+          </div>
+        </div>
       </section>
-    </Page>
+    </SectionPage>
   );
 }

@@ -1,15 +1,15 @@
 import Link from "next/link";
-import { CopyEmailButton } from "@/components/copy-email";
+import { ViewTransition } from "react";
 import { Icons } from "@/components/icons";
-import { NAME, SOCIAL_LINKS, WORK_LINKS } from "@/lib/data";
+import { Track } from "@/components/track";
+import { LINKTREE_URL, NAME, SOCIAL_LINKS } from "@/lib/data";
 
 function Footer() {
   return (
     <footer className="footer">
       <span>© {NAME}</span>
       <ul>
-        <li><CopyEmailButton /></li>
-        {[...WORK_LINKS, ...SOCIAL_LINKS].map((l) => (
+        {[{ label: "Linktree", href: LINKTREE_URL }, ...SOCIAL_LINKS].map((l) => (
           <li key={l.href}><a href={l.href} target="_blank" rel="noreferrer">{l.label}</a></li>
         ))}
       </ul>
@@ -19,10 +19,12 @@ function Footer() {
 
 export function Page({ children }: { children: React.ReactNode }) {
   return (
-    <div className="column">
-      <main id="content" className="column" tabIndex={-1}>{children}</main>
-      <Footer />
-    </div>
+    <ViewTransition enter="page-fade" exit="page-fade" default="none">
+      <div className="page">
+        <main id="content" tabIndex={-1}>{children}</main>
+        <Footer />
+      </div>
+    </ViewTransition>
   );
 }
 
@@ -30,12 +32,15 @@ type PageHeaderProps = {
   title: string;
   intro?: string;
   back: { href: string; label: string };
+  // Position in the menu. It draws the infinity track with this page marked on it.
+  section?: number;
 };
 
-export function PageHeader({ title, intro, back }: PageHeaderProps) {
+export function PageHeader({ title, intro, back, section }: PageHeaderProps) {
   return (
-    <header className="stack gap-l">
-      <Link href={back.href} className="back"><Icons.left />{back.label}</Link>
+    <header className={`page-head stack gap-l${section === undefined ? "" : " has-track"}`}>
+      {section !== undefined && <Track index={section} />}
+      <Link href={back.href} className="back tap"><Icons.left />{back.label}</Link>
       <h1 className="title">{title}</h1>
       {intro && <p className="lead">{intro}</p>}
     </header>
@@ -45,7 +50,7 @@ export function PageHeader({ title, intro, back }: PageHeaderProps) {
 // An empty state drawn as a piece of the banner.
 export function Frame({ children }: { children: React.ReactNode }) {
   return (
-    <div className="frame grid-lines">
+    <div className="frame grid-lines corners">
       <div className="square square-solid" aria-hidden="true" />
       <div className="square square-open" aria-hidden="true" />
       {children}

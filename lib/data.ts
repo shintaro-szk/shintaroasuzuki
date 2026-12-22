@@ -6,9 +6,9 @@ export const HANDLE = "shintaro-szk";
 export const TAGLINE = "AI | Cloud | Tech Community Leader";
 export const LOCATION = "Cavite, Philippines";
 export const TIMEZONE = "GMT+8";
-export const EMAIL = "shintaroasuzuki@gmail.com";
 
 export const GITHUB_URL = `https://github.com/${HANDLE}`;
+export const LINKTREE_URL = "https://linktr.ee/shintaro.szk";
 
 // The two lines of the LinkedIn banner. The second line is vermilion.
 export const HEADLINE = {
@@ -17,7 +17,7 @@ export const HEADLINE = {
 };
 
 export const INTRO =
-  "I am an IT student who learns by making things: a 3D library game, an operating systems simulator, a voice career coach. I also co-run Listo and lead technology at AWS Celestia.";
+  "I am an IT student who learns by making things: a 3D library game, an operating systems simulator, a voice career coach. I also plan training at AWS Student User Group Philippines, co-run Listo, and lead technology at AWS Student Builder Group - Celestia.";
 
 export const DESCRIPTION =
   "Portfolio of Shintaro A. Suzuki: projects, writing and links on AI, cloud and tech community work.";
@@ -31,10 +31,37 @@ export const TAGS: Tag[] = [
 ];
 
 export const FACTS = [
+  { value: "Regional Curriculum & Training Lead", label: "AWS Student User Group Philippines" },
   { value: "Co-Founder & COO", label: "Listo" },
-  { value: "CTO", label: "AWS Celestia" },
-  { value: "AI Practitioner", label: "AWS Certified" },
+  { value: "CTO", label: "AWS Student Builder Group - Celestia" },
 ];
+
+export type IconName =
+  | "about" | "services" | "blog" | "experience" | "education" | "licenses"
+  | "projects" | "skills" | "recommendations" | "publications" | "honors";
+
+export type Section = { href: string; label: string; icon: IconName; intro: string };
+
+// The menu, in order. The same order drives the previous and next links and the stops on the infinity track.
+export const SECTIONS: Section[] = [
+  { href: "/about", label: "About", icon: "about", intro: "Who I am, and what I am working on." },
+  { href: "/services", label: "Services", icon: "services", intro: "What I can help you with." },
+  { href: "/blog", label: "Blog", icon: "blog", intro: "Notes on what I am building and learning." },
+  { href: "/experience", label: "Experience & Organizations", icon: "experience", intro: "The teams I work with, and the groups I belong to." },
+  { href: "/education", label: "Education", icon: "education", intro: "Where I study, and what came out of it." },
+  { href: "/licenses", label: "Licenses & Certifications", icon: "licenses", intro: "Certificates and test results." },
+  { href: "/projects", label: "Projects", icon: "projects", intro: "What I have built so far, and the course work I keep in public." },
+  { href: "/skills", label: "Skills", icon: "skills", intro: "What I work with, and where I used it." },
+  { href: "/recommendations", label: "Recommendations", icon: "recommendations", intro: "What people I worked with say." },
+  { href: "/publications", label: "Publications", icon: "publications", intro: "Research I took part in." },
+  { href: "/honors", label: "Honors & Awards", icon: "honors", intro: "Competitions and recognition." },
+];
+
+export function getSection(href: string) {
+  const at = SECTIONS.findIndex((s) => s.href === href);
+  if (at < 0) throw new Error(`No section at ${href}`);
+  return { ...SECTIONS[at], at };
+}
 
 export type ProjectStatus = "archived" | "in-progress";
 
@@ -47,7 +74,7 @@ export type Project = {
   summary: string;
   kind: string;
   credit: string;
-  repo: string;
+  repo?: string;
   status?: ProjectStatus;
   shots: Shot[];
   overview: string[];
@@ -162,6 +189,20 @@ export const PROJECTS: Project[] = [
     ],
   },
   {
+    slug: "student-election-system",
+    group: "built",
+    title: "Student Election System",
+    summary: "A prototype for running student elections in basic education",
+    kind: "Research",
+    credit: "St. Dominic College of Asia, Jan 2024 to May 2025",
+    shots: [],
+    overview: [
+      "A prototype election system for basic education students at St. Dominic College of Asia. The study covers how it was developed and how it was evaluated.",
+    ],
+    features: [],
+    builtWith: [{ category: "Languages", items: ["JavaScript", "HTML"] }],
+  },
+  {
     slug: "foundational-csharp",
     group: "learning",
     title: "Foundational C#",
@@ -204,18 +245,154 @@ export function getProject(slug: string) {
 
 export const ABOUT = [
   "I am Shintaro, an IT student from Cavite, Philippines. I am learning AI and cloud by building things with them.",
-  "I am Co-Founder and COO of Listo, and CTO of AWS Celestia. I am also an AWS Certified AI Practitioner.",
+  "I am Regional Curriculum & Training Lead at AWS Student User Group Philippines, Co-Founder and COO of Listo, and CTO of AWS Student Builder Group - Celestia. I am also an AWS Certified AI Practitioner.",
   "The other half is helping others do the same. Tech Library teaches IT topics through a game, and Deadlock Simulator shows a hard operating systems idea one step at a time.",
 ];
 
-// Portrait or landscape files in public/about/. The page shows a blank frame until this has entries.
+// Landscape files in public/about/. The page shows the profile photo until this has entries.
 export const ABOUT_PHOTOS: Shot[] = [];
 
-export type Role = { role: string; place: string; period: string; note: string };
+export type Role = {
+  role: string;
+  place: string;
+  period: string;
+  current: boolean;
+  note: string;
+  // Something that happened in the role, with a page that shows it.
+  highlight?: { text: string; link: { label: string; href: string } };
+  // An earlier role at the same place.
+  before?: { role: string; period: string };
+};
 
+// Roles and dates are from LinkedIn.
 export const EXPERIENCE: Role[] = [
-  { role: "Co-Founder & COO", place: "Listo", period: "[dates]", note: "[What Listo does, and what you run]" },
-  { role: "CTO", place: "AWS Celestia", period: "[dates]", note: "[What you lead, and who it is for]" },
+  {
+    role: "Regional Curriculum & Training Lead",
+    place: "AWS Student User Group Philippines",
+    period: "Jun 2026 to present",
+    current: true,
+    note: "[What you plan and teach, and who it is for]",
+  },
+  {
+    role: "Co-Founder & Chief Operating Officer",
+    place: "Listo",
+    period: "Mar 2026 to present",
+    current: true,
+    note: "[What Listo does, and what you run]",
+  },
+  {
+    role: "Chief Technology Officer",
+    place: "AWS Student Builder Group - Celestia",
+    period: "Feb 2026 to present",
+    current: true,
+    note: "[What you lead, and who it is for]",
+    highlight: {
+      text: "Ran the hands-on session on CloudFront and S3 at Celestial Supernova, the group's cloud event on 26 April 2026.",
+      link: { label: "Event page", href: "https://luma.com/l99ijx2o" },
+    },
+    before: { role: "Club Member", period: "Nov 2025 to Feb 2026" },
+  },
+  {
+    role: "DataCamp Scholar",
+    place: "DataCamp",
+    period: "Dec 2025 to present",
+    current: true,
+    note: "[What you are studying]",
+  },
+  {
+    role: "Data & Machine Learning Cadet",
+    place: "Google Developer Groups on Campus PUP",
+    period: "Nov 2025 to Sep 2026",
+    current: false,
+    note: "[What you worked on]",
+  },
+];
+
+export type Entry = { title: string; place: string; period: string; note?: string };
+
+export const ORGANIZATIONS: Entry[] = [
+  { title: "AWS Student User Group Philippines", place: "Regional Curriculum & Training Lead", period: "Jun 2026 to present" },
+  { title: "Student Council - Commission on Election, PUPPQ", place: "Secretary", period: "Jun 2026 to present" },
+];
+
+export const EDUCATION: (Entry & { related: { label: string; href: string }[] })[] = [
+  {
+    title: "Polytechnic University of the Philippines",
+    place: "Bachelor of Science in Information Technology",
+    period: "[years]",
+    related: [
+      { label: "Tech Library", href: "/projects/tech-lib" },
+      { label: "Deadlock Simulator", href: "/projects/deadlock-simulator" },
+      { label: "BSIT First Year", href: "/projects/bsit-first-year" },
+    ],
+  },
+  {
+    title: "St. Dominic College of Asia",
+    place: "[Level or strand]",
+    period: "[years]",
+    related: [
+      { label: "Student Election System", href: "/projects/student-election-system" },
+      { label: "The published study", href: "/publications" },
+    ],
+  },
+];
+
+export const LICENSES: Entry[] = [
+  { title: "AWS Certified AI Practitioner", place: "Amazon Web Services", period: "[date]" },
+  { title: "Microsoft Office Specialist: Associate (Office 365 and Office 2019)", place: "Certiport, a Pearson VUE business", period: "Nov 2024" },
+  { title: "Programming for Beginners Using Python", place: "Department of Information and Communications Technology, Philippines", period: "Mar 2024" },
+];
+
+export const TEST_SCORES: Entry[] = [
+  { title: "Test of English for International Communication (TOEIC)", place: "[score]", period: "May 2025" },
+  { title: "Microsoft Office Specialist: Excel (Microsoft 365 Apps)", place: "[score]", period: "Nov 2024" },
+];
+
+export type Skill = {
+  name: string;
+  // The start of the name in a project's builtWith list, when it differs from the name.
+  as?: string;
+};
+
+// From the GitHub profile and the projects above.
+export const SKILLS: { group: string; items: Skill[] }[] = [
+  { group: "Languages", items: [{ name: "TypeScript" }, { name: "JavaScript" }, { name: "Python" }, { name: "Java" }, { name: "C#" }, { name: "HTML" }, { name: "CSS" }] },
+  { group: "Web", items: [{ name: "React" }, { name: "Next.js" }, { name: "Node.js" }, { name: "Tailwind CSS" }] },
+  { group: "Cloud and platforms", items: [{ name: "AWS" }, { name: ".NET" }, { name: "Unity" }] },
+  { group: "Tools", items: [{ name: "Git" }, { name: "GitHub" }, { name: "npm" }, { name: "VS Code" }, { name: "PyCharm" }, { name: "Eclipse" }, { name: "Photoshop" }, { name: "Notion" }] },
+  { group: "Learning now", items: [{ name: "C++" }, { name: "Linux" }] },
+];
+
+// "React" matches "React" and "React 19", not "React Speech Recognition".
+export function projectsUsing({ name, as = name }: Skill) {
+  const used = (item: string) => item === as || (item.startsWith(`${as} `) && /^[\d.]+$/.test(item.slice(as.length + 1)));
+  return PROJECTS.filter((p) => p.builtWith.some((g) => g.items.some(used)));
+}
+
+export const SERVICES = Array.from({ length: 3 }, () => ({
+  title: "[Service name]",
+  note: "[What you do, who it is for, and what they get]",
+}));
+
+export const RECOMMENDATIONS = Array.from({ length: 2 }, () => ({
+  quote: "[What they said about working with you]",
+  name: "[Name]",
+  role: "[Their role, and how you worked together]",
+}));
+
+export const PUBLICATIONS = [
+  {
+    title: "Developing a Student Election System for Basic Education Students at St. Dominic College of Asia",
+    place: "St. Dominic College of Asia",
+    period: "Apr 2025",
+    summary: "The study developed a student election system prototype and evaluated it.",
+    link: "[Link to the paper]",
+    project: "student-election-system",
+  },
+];
+
+export const HONORS: Entry[] = [
+  { title: "DevCamp Champion", place: "[Organizer]", period: "[date]", note: "[What you built, and with whom]" },
 ];
 
 export type Post = {
@@ -232,16 +409,9 @@ export function getPost(slug: string) {
   return POSTS.find((p) => p.slug === slug);
 }
 
-export type IconName = "linkedin" | "github" | "facebook" | "instagram" | "mail";
-
-export type LinkItem = { label: string; detail: string; href: string; icon: IconName };
-
-export const WORK_LINKS: LinkItem[] = [
-  { label: "LinkedIn", detail: "in/shintaro-szk", href: "https://www.linkedin.com/in/shintaro-szk", icon: "linkedin" },
-  { label: "GitHub", detail: "shintaro-szk", href: GITHUB_URL, icon: "github" },
-];
-
-export const SOCIAL_LINKS: LinkItem[] = [
-  { label: "Facebook", detail: "shintaro.szk", href: "https://www.facebook.com/shintaro.szk", icon: "facebook" },
-  { label: "Instagram", detail: "shintaro.szk", href: "https://instagram.com/shintaro.szk", icon: "instagram" },
+export const SOCIAL_LINKS = [
+  { label: "LinkedIn", href: "https://www.linkedin.com/in/shintaro-szk" },
+  { label: "GitHub", href: GITHUB_URL },
+  { label: "Facebook", href: "https://www.facebook.com/shintaro.szk" },
+  { label: "Instagram", href: "https://instagram.com/shintaro.szk" },
 ];

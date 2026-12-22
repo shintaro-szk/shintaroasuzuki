@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Contributions } from "@/components/contributions";
 import { Page } from "@/components/page";
-import { ProjectList } from "@/components/project-list";
+import { ProjectCards, ProjectRows } from "@/components/project-list";
 import { BUILT, FACTS, HEADLINE, INTRO, LEARNING, NAME, TAGLINE, TAGS } from "@/lib/data";
 
 export default function Home() {
@@ -17,7 +17,7 @@ export default function Home() {
           </div>
         </div>
 
-        <h1 className="title">
+        <h1 className="display">
           <span className="title-line">{HEADLINE.first}</span>{" "}
           <span className="title-line title-second">{HEADLINE.second}</span>
         </h1>
@@ -40,9 +40,9 @@ export default function Home() {
         </dl>
       </section>
 
-      <div className="stack gap-2xl">
-        <ProjectList title="Things I built" projects={BUILT} visible={2} />
-        <ProjectList title="Learning in the open" projects={LEARNING} visible={2} />
+      <div className="stack gap-3xl">
+        <ProjectCards title="Things I built" projects={BUILT} linkToAll />
+        <ProjectRows title="Learning in the open" projects={LEARNING} />
       </div>
 
       <Contributions />
