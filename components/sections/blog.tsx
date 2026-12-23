@@ -1,14 +1,12 @@
 import Link from "next/link";
-import { Frame } from "@/components/page";
-import { SectionPage, sectionMetadata } from "@/components/section-page";
+import { Section } from "@/components/section";
+import { Slot, Value } from "@/components/slot";
 import { POSTS } from "@/lib/data";
 import { formatDate } from "@/lib/dates";
 
-export const metadata = sectionMetadata("/blog");
-
-export default function BlogPage() {
+export function Blog() {
   return (
-    <SectionPage href="/blog">
+    <Section id="blog">
       {POSTS.length > 0 ? (
         <ul>
           {POSTS.map((p) => (
@@ -24,10 +22,11 @@ export default function BlogPage() {
           ))}
         </ul>
       ) : (
-        <Frame>
-          <p>No posts yet. Until the first one, the <Link href="/projects" className="link">project pages</Link> show what I am working on.</p>
-        </Frame>
+        <Slot className="slot-alone">
+          <p className="entry-title"><Value>[First post]</Value></p>
+          <p>No posts yet. Until the first one, the <a href="#projects" className="link">projects</a> show what I am working on.</p>
+        </Slot>
       )}
-    </SectionPage>
+    </Section>
   );
 }

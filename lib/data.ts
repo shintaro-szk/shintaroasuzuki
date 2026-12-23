@@ -8,7 +8,6 @@ export const LOCATION = "Cavite, Philippines";
 export const TIMEZONE = "GMT+8";
 
 export const GITHUB_URL = `https://github.com/${HANDLE}`;
-export const LINKTREE_URL = "https://linktr.ee/shintaro.szk";
 
 // The two lines of the LinkedIn banner. The second line is vermilion.
 export const HEADLINE = {
@@ -38,29 +37,33 @@ export const FACTS = [
 
 export type IconName =
   | "about" | "services" | "blog" | "experience" | "education" | "licenses"
-  | "projects" | "skills" | "recommendations" | "publications" | "honors";
+  | "projects" | "skills" | "recommendations" | "publications" | "honors"
+  | "links" | "linktree" | "linkedin" | "github" | "facebook" | "instagram";
 
-export type Section = { href: string; label: string; icon: IconName; intro: string };
+export type Section = { id: string; label: string; icon: IconName; intro: string };
 
-// The menu, in order. The same order drives the previous and next links and the stops on the infinity track.
+// The menu, in order. The page shows its sections in the same order.
 export const SECTIONS: Section[] = [
-  { href: "/about", label: "About", icon: "about", intro: "Who I am, and what I am working on." },
-  { href: "/services", label: "Services", icon: "services", intro: "What I can help you with." },
-  { href: "/blog", label: "Blog", icon: "blog", intro: "Notes on what I am building and learning." },
-  { href: "/experience", label: "Experience & Organizations", icon: "experience", intro: "The teams I work with, and the groups I belong to." },
-  { href: "/education", label: "Education", icon: "education", intro: "Where I study, and what came out of it." },
-  { href: "/licenses", label: "Licenses & Certifications", icon: "licenses", intro: "Certificates and test results." },
-  { href: "/projects", label: "Projects", icon: "projects", intro: "What I have built so far, and the course work I keep in public." },
-  { href: "/skills", label: "Skills", icon: "skills", intro: "What I work with, and where I used it." },
-  { href: "/recommendations", label: "Recommendations", icon: "recommendations", intro: "What people I worked with say." },
-  { href: "/publications", label: "Publications", icon: "publications", intro: "Research I took part in." },
-  { href: "/honors", label: "Honors & Awards", icon: "honors", intro: "Competitions and recognition." },
+  { id: "about", label: "About", icon: "about", intro: "Who I am, and what I am working on." },
+  { id: "services", label: "Services", icon: "services", intro: "What I can help you with." },
+  { id: "blog", label: "Blog", icon: "blog", intro: "Notes on what I am building and learning." },
+  { id: "experience", label: "Experience & Organizations", icon: "experience", intro: "The teams I work with, and the groups I belong to." },
+  { id: "education", label: "Education", icon: "education", intro: "Where I study, and what came out of it." },
+  { id: "licenses", label: "Licenses & Certifications", icon: "licenses", intro: "Certificates and test results." },
+  { id: "projects", label: "Projects", icon: "projects", intro: "What I have built so far, and the course work I keep in public." },
+  { id: "skills", label: "Skills", icon: "skills", intro: "What I work with, and where I used it." },
+  { id: "recommendations", label: "Recommendations", icon: "recommendations", intro: "What people I worked with say." },
+  { id: "publications", label: "Publications", icon: "publications", intro: "Research I took part in." },
+  { id: "honors", label: "Honors & Awards", icon: "honors", intro: "Competitions and recognition." },
 ];
 
-export function getSection(href: string) {
-  const at = SECTIONS.findIndex((s) => s.href === href);
-  if (at < 0) throw new Error(`No section at ${href}`);
-  return { ...SECTIONS[at], at };
+// The last section. The contact button leads here, so it is not in the menu list.
+export const LINKS_SECTION: Section = { id: "links", label: "Let's connect", icon: "links", intro: "Pick the place you like best. Each one opens in a new tab." };
+
+export function getSection(id: string) {
+  const section = [...SECTIONS, LINKS_SECTION].find((s) => s.id === id);
+  if (!section) throw new Error(`No section called ${id}`);
+  return section;
 }
 
 export type ProjectStatus = "archived" | "in-progress";
@@ -332,7 +335,7 @@ export const EDUCATION: (Entry & { related: { label: string; href: string }[] })
     period: "[years]",
     related: [
       { label: "Student Election System", href: "/projects/student-election-system" },
-      { label: "The published study", href: "/publications" },
+      { label: "The published study", href: "#publications" },
     ],
   },
 ];
@@ -409,9 +412,13 @@ export function getPost(slug: string) {
   return POSTS.find((p) => p.slug === slug);
 }
 
-export const SOCIAL_LINKS = [
-  { label: "LinkedIn", href: "https://www.linkedin.com/in/shintaro-szk" },
-  { label: "GitHub", href: GITHUB_URL },
-  { label: "Facebook", href: "https://www.facebook.com/shintaro.szk" },
-  { label: "Instagram", href: "https://instagram.com/shintaro.szk" },
+export type SocialLink = { label: string; handle: string; href: string; icon: IconName };
+
+// The first one gets the large tile.
+export const LINKS: SocialLink[] = [
+  { label: "Linktree", handle: "shintaro.szk", href: "https://linktr.ee/shintaro.szk", icon: "linktree" },
+  { label: "LinkedIn", handle: "shintaro-szk", href: "https://www.linkedin.com/in/shintaro-szk", icon: "linkedin" },
+  { label: "GitHub", handle: HANDLE, href: GITHUB_URL, icon: "github" },
+  { label: "Facebook", handle: "shintaro.szk", href: "https://www.facebook.com/shintaro.szk", icon: "facebook" },
+  { label: "Instagram", handle: "shintaro.szk", href: "https://instagram.com/shintaro.szk", icon: "instagram" },
 ];

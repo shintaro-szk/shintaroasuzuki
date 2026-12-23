@@ -1,31 +1,29 @@
-import Link from "next/link";
-import { SectionPage, sectionMetadata } from "@/components/section-page";
+import { ProjectLink } from "@/components/project-sheet";
+import { Section } from "@/components/section";
 import { SKILLS, projectsUsing } from "@/lib/data";
 
-export const metadata = sectionMetadata("/skills");
-
-export default function SkillsPage() {
+export function Skills() {
   return (
-    <SectionPage href="/skills">
+    <Section id="skills">
       <div>
         <p className="skill-key">Solid boxes are skills used in a project on this site.</p>
         {SKILLS.map(({ group, items }) => (
-          <section key={group} className="skill-group">
-            <h2 className="section-title">{group}</h2>
+          <div key={group} className="skill-group">
+            <h3 className="section-title">{group}</h3>
             <ul className="skills">
               {items.map((skill) => {
                 const projects = projectsUsing(skill);
                 return (
                   <li key={skill.name} className={`skill${projects.length > 0 ? " is-used" : ""}`}>
                     <span className="skill-name">{skill.name}</span>
-                    {projects.map((p) => <Link key={p.slug} href={`/projects/${p.slug}`} className="skill-use">{p.title}</Link>)}
+                    {projects.map((p) => <ProjectLink key={p.slug} href={`/projects/${p.slug}`} className="skill-use">{p.title}</ProjectLink>)}
                   </li>
                 );
               })}
             </ul>
-          </section>
+          </div>
         ))}
       </div>
-    </SectionPage>
+    </Section>
   );
 }

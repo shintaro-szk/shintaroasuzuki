@@ -1,0 +1,23 @@
+import { Icons } from "@/components/icons";
+import { getSection } from "@/lib/data";
+
+// One part of the page. Its icon is a chip on the circuit line: components/circuit.tsx leads the line through every .chip-stop.
+export function Section({ id, children }: { id: string; children: React.ReactNode }) {
+  const { label, intro, icon } = getSection(id);
+  const Icon = Icons[icon];
+  return (
+    <section id={id} className="section" aria-labelledby={`${id}-title`}>
+      <header className="section-top">
+        <div className="stack gap-m">
+          <h2 id={`${id}-title`} className="title">{label}</h2>
+          <p className="lead">{intro}</p>
+        </div>
+        <div className="chip-stop" aria-hidden="true">
+          <Icon />
+          <span className="chip-lit"><Icon /></span>
+        </div>
+      </header>
+      {children}
+    </section>
+  );
+}

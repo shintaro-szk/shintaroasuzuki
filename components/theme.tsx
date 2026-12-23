@@ -4,7 +4,7 @@ import { useSyncExternalStore } from "react";
 import { Icons } from "@/components/icons";
 
 const KEY = "theme";
-const WIPE_MS = 420;
+const WIPE_MS = 640;
 
 function subscribe(onChange: () => void) {
   const observer = new MutationObserver(onChange);
@@ -15,8 +15,9 @@ function subscribe(onChange: () => void) {
 const isDark = () => document.documentElement.dataset.theme !== "light";
 
 let wipe: ViewTransition | undefined;
+let chosen: "dark" | "light" | undefined; // Set from the click until the wipe ends. The page itself changes a moment after the click.
 
-// The new theme crosses the page one banner square at a time, starting at the edge of the sidebar.
+// The new theme glides across the page, starting at the edge of the sidebar.
 function applyTheme(next: "dark" | "light") {
   const root = document.documentElement;
   const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -25,19 +26,16 @@ function applyTheme(next: "dark" | "light") {
     return;
   }
 
-  const cell = parseFloat(getComputedStyle(root).getPropertyValue("--cell"));
   const from = Math.max(0, document.querySelector(".main")?.getBoundingClientRect().left ?? 0);
-  const steps = Math.ceil((window.innerWidth - from) / cell);
-  root.style.setProperty("--wipe-from", `${from}px`);
-  root.style.setProperty("--wipe-to", `${from + steps * cell}px`);
-  root.style.setProperty("--wipe-steps", String(steps));
-  root.style.setProperty("--wipe-time", `${WIPE_MS}ms`);
-  root.dataset.wipe = "";
-
   const current = document.startViewTransition(() => {
     root.dataset.theme = next;
+    // Set together with the theme, so the browser goes through the styles of the page once and not twice.
+    root.dataset.wipe = "";
+    root.style.setProperty("--wipe-from", `${from}px`);
+    root.style.setProperty("--wipe-time", `${WIPE_MS}ms`);
   });
   wipe = current;
+  chosen = next;
 
   // During a wipe the browser sends every click to <html>. A press ends the wipe, and the click goes to the control under it.
   const onPress = (press: PointerEvent) => {
@@ -54,7 +52,9 @@ function applyTheme(next: "dark" | "light") {
   current.ready.catch(() => {});
   current.finished.finally(() => {
     root.removeEventListener("pointerdown", onPress);
-    if (wipe === current) delete root.dataset.wipe;
+    if (wipe !== current) return;
+    delete root.dataset.wipe;
+    chosen = undefined;
   });
 }
 
@@ -62,7 +62,7 @@ export function ThemeToggle() {
   const dark = useSyncExternalStore(subscribe, isDark, () => true);
 
   const toggle = () => {
-    const next = dark ? "light" : "dark";
+    const next = (chosen ?? (isDark() ? "dark" : "light")) === "dark" ? "light" : "dark";
     applyTheme(next);
     try {
       localStorage.setItem(KEY, next);

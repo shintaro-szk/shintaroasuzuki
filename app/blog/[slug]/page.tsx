@@ -23,7 +23,7 @@ export default async function PostPage({ params }: Props) {
 
   return (
     <Page>
-      <PageHeader back={{ href: "/blog", label: "All posts" }} title={post.title} intro={post.summary} />
+      <PageHeader back={{ href: "/#blog", label: "All posts" }} title={post.title} intro={post.summary} />
       <article className="stack gap-xl">
         <time dateTime={post.date} className="small">{formatDate(post.date)}</time>
         {post.sections.map((s, i) => (

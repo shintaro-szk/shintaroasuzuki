@@ -14,7 +14,8 @@ export const metadata: Metadata = {
 };
 
 // Matches --sumi in globals.css: the browser bar on phones continues the top bar, which is dark in both themes.
-export const viewport: Viewport = { themeColor: "#121214" };
+// "cover" lets the dock reach the very edge of a phone. It keeps clear of the home bar itself (see --safe-b in globals.css).
+export const viewport: Viewport = { themeColor: "#121214", viewportFit: "cover" };
 
 // Runs before the first paint. The site is dark unless the visitor chose light before.
 // The opening on Home plays once per visit (see data-intro in globals.css).
@@ -22,7 +23,7 @@ const HEAD_SCRIPT = `(function(){var d=document.documentElement;try{if(localStor
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" data-theme="dark" className={`${sans.variable} ${mono.variable}`} suppressHydrationWarning>
+    <html lang="en" data-theme="dark" data-scroll-behavior="smooth" className={`${sans.variable} ${mono.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: HEAD_SCRIPT }} />
       </head>

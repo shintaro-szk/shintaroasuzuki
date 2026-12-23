@@ -36,6 +36,16 @@
   --scrim: rgb(8 8 9 / 0.72);
   --viewer: #0c0c0e;
 
+  /* Drawn parts: the circuit line, the chips on it, the large logo and the empty templates */
+  --trace: color-mix(in srgb, var(--line), var(--rule) 30%);
+  --chip: var(--bg);
+  --chip-off: color-mix(in srgb, var(--ink) 34%, var(--bg));
+  --mark-fill: var(--surface);
+  --mark-edge: var(--rule);
+  --mark-loop: var(--line);
+  --slot: transparent;
+  --slot-edge: var(--line);
+
   /* One banner square. The sidebar is six squares wide and every menu row is one square tall. */
   --cell: 44px;
   --panel-w: calc(var(--cell) * 6);
@@ -44,30 +54,39 @@
   --measure: 640px;
   --radius: 2px;
 
-  /* Motion */
-  --fast: 120ms;
-  --quick: 180ms;
-  --settle: 380ms;
-  --out: cubic-bezier(0.2, 0.7, 0.2, 1);
+  /* Motion. Everything glides: no steps and no hard cuts. SOFT in lib/motion.ts is the same curve as --soft. */
+  --fast: 160ms;
+  --quick: 240ms;
+  --settle: 480ms;
+  --soft: cubic-bezier(0.22, 1, 0.36, 1);
+  --spring: linear(0, 0.042, 0.143, 0.271, 0.406, 0.535, 0.65, 0.748, 0.827, 0.889, 0.936, 0.969, 0.992, 1.007, 1.015, 1.019, 1.02, 1.019, 1.017, 1.014, 1.012, 1.009, 1.007, 1.005, 1.003, 1.002, 1);
 }
 
 :root[data-theme="light"] {
   color-scheme: light;
   --bg: var(--titanium);
-  --surface: #f7f5f1;
+  --surface: var(--white);
   --hover: #e4e0d6;
   --ink: var(--sumi);
-  --body: #3a3936;
-  --muted: #5e5b56;
-  --rule: var(--sumi);
-  --line: #d3cfc5;
+  --body: #35342f;
+  --muted: #5a5751;
+  --rule: #827e75; /* As strong against this page as the rule of the dark theme is against its own */
+  --line: #c9c4b8;
   --accent-text: #b92b14;
   --link: var(--petrol);
-  --data-0: #ddd9cf;
+  --data-0: #d8d3c7;
   --data-1: #a9c0bf;
   --data-2: #729a9b;
   --data-3: #467c7f;
   --data-4: var(--petrol);
+  --trace: color-mix(in srgb, var(--line), var(--rule) 60%);
+  --chip: var(--white);
+  --chip-off: #8f8b82;
+  --mark-fill: var(--sumi);
+  --mark-edge: var(--sumi);
+  --mark-loop: #4a4a52;
+  --slot: rgb(255 255 255 / 0.5);
+  --slot-edge: #a8a397;
 }
 
 *,
@@ -80,9 +99,11 @@ html {
   scrollbar-gutter: stable;
   -webkit-text-size-adjust: 100%;
 }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
 html, body { margin: 0; overflow-x: clip; }
 /* The scrollbar gutter stays, so the page does not jump. It takes the color of the viewer. */
 html:has(dialog[open]) { overflow: hidden; background: var(--viewer); }
+html:has(.sheet[open]) { background: color-mix(in srgb, var(--bg), #08080a 76%); }
 body {
   background: var(--bg);
   color: var(--ink);
@@ -92,7 +113,7 @@ body {
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
 }
-h1, h2, h3, p, ul, dl, dd, figure { margin: 0; }
+h1, h2, h3, h4, p, ul, dl, dd, figure { margin: 0; }
 ul { padding: 0; list-style: none; }
 a { color: inherit; text-decoration: none; }
 img { display: block; max-width: 100%; }
@@ -112,7 +133,7 @@ button:disabled { cursor: not-allowed; }
 
 /* One hover and press response for every control: a fill fades in, and the control gives slightly when pressed.
    The fill is a pseudo-element, so only opacity and transform ever animate. */
-.tap { position: relative; isolation: isolate; transition: transform var(--fast) var(--out); }
+.tap { position: relative; isolation: isolate; transition: transform var(--fast) var(--soft); }
 .tap::before {
   content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit;
   background: var(--hover); opacity: 0; transition: opacity var(--fast) ease-out;
@@ -157,53 +178,49 @@ button:disabled { cursor: not-allowed; }
 .square-solid { background: var(--vermilion); }
 .square-open { border: 2px solid var(--vermilion); }
 
-/* The solid square marks the current page. It waits behind the logo and walks down one row per step.
-   --row and --rows come from components/shell.tsx. */
+/* The solid square marks the current section and glides to the next one. --row comes from components/shell.tsx. */
 .walker {
-  --walk: min(calc(var(--rows) * 45ms), 300ms);
   position: absolute; left: 0; top: 0; width: var(--cell); height: var(--cell); background: var(--vermilion); pointer-events: none;
   transform: translateY(calc(var(--row) * var(--cell)));
-  transition: transform var(--walk) steps(var(--rows));
+  transition: transform 560ms var(--spring), opacity var(--quick) ease-out;
 }
-.walker.is-in { opacity: 0; transition: transform var(--walk) steps(var(--rows)), opacity 1ms var(--walk); }
+.walker.is-in { opacity: 0; }
 
 /* Logo. The A's right leg lies on top of the S and only shows while the A is lit. */
-.logo { flex: none; width: 32px; height: 32px; overflow: visible; }
+.logo { flex: none; width: 26px; height: 26px; overflow: visible; }
 .logo-solid, .logo-open { fill: var(--vermilion); }
 .logo-leg { opacity: 0; }
 
 .panel-id { position: relative; display: flex; align-items: center; height: var(--cell); font-size: 16px; font-weight: 700; letter-spacing: -0.02em; white-space: nowrap; }
-.panel-id .logo { width: calc(var(--cell) - 10px); height: calc(var(--cell) - 10px); margin: 0 17px 0 5px; }
+.panel-id .logo { width: calc(var(--cell) - 16px); height: calc(var(--cell) - 16px); margin: 0 20px 0 8px; }
 
-.nav-link { display: flex; align-items: center; height: var(--cell); font-size: 14px; font-weight: 500; white-space: nowrap; }
-.nav-link[aria-current="page"]::before { left: var(--cell); }
-.nav-icon { flex: none; width: var(--cell); margin-right: 12px; display: flex; justify-content: center; color: var(--panel-muted); }
-.nav-link[aria-current="page"] { font-weight: 700; }
-.nav-link[aria-current="page"] .nav-icon { color: var(--white); }
+.nav-link { display: flex; align-items: center; height: var(--cell); font-size: 14px; font-weight: 500; white-space: nowrap; color: #cfccc5; transition: color var(--quick) ease-out, transform var(--fast) var(--soft); }
+.nav-link::before { left: var(--cell); }
+.nav-icon { flex: none; width: var(--cell); margin-right: 12px; display: flex; justify-content: center; color: var(--panel-muted); transition: color var(--quick) ease-out; }
+.nav-link[aria-current] { color: var(--white); }
+.nav-link[aria-current]::before { opacity: 1; }
+.nav-link[aria-current] .nav-icon { color: var(--white); }
+@media (hover: hover) { .nav-link:hover, .nav-link:hover .nav-icon { color: var(--white); } }
 
 .panel-foot { position: relative; flex: none; background: var(--sumi); border-top: 1px solid var(--panel-line); }
 .panel-place { display: flex; align-items: center; justify-content: space-between; padding: 4px 8px 4px var(--panel-indent); font-size: 13px; line-height: 1.4; }
 .panel-place .mono { font-size: 12px; color: var(--panel-muted); }
 
-/* Contact button. The red of its icon walks across the button one square at a time, and the text changes on the way. */
-.connect { position: relative; display: flex; align-items: center; height: var(--cell); overflow: hidden; background: var(--titanium); color: var(--sumi); font-size: 14px; font-weight: 600; }
-.connect-icon { position: relative; flex: none; width: var(--cell); height: var(--cell); display: grid; place-items: center; overflow: hidden; background: var(--vermilion); color: var(--white); }
-.connect-icon svg { grid-area: 1 / 1; transition: transform var(--quick) var(--out); }
-.connect-icon svg:last-child { transform: translate(-160%, 160%); }
-.connect-fill { position: absolute; inset: 0 0 0 var(--cell); background: var(--vermilion); transform: scaleX(0); transform-origin: 0 0; transition: transform 225ms steps(5); }
-.connect-text { position: relative; display: grid; margin-left: 12px; }
-.connect-text span { grid-area: 1 / 1; transition: opacity 1ms 90ms; }
-.connect-text span:last-child { color: var(--white); opacity: 0; }
+/* Contact button. Red in both themes, so it stands apart from the light page beside it. */
+.connect { position: relative; display: flex; align-items: center; height: var(--cell); overflow: hidden; background: var(--vermilion); color: var(--white); font-size: 14px; font-weight: 600; transition: transform var(--fast) var(--soft); }
+.connect-fill { position: absolute; inset: 0; background: #a92611; transform: scaleX(0); transform-origin: 0 0; transition: transform var(--settle) var(--soft); }
+.connect-icon { position: relative; flex: none; width: var(--cell); height: var(--cell); display: grid; place-items: center; overflow: hidden; background: rgb(18 18 20 / 0.2); }
+.connect-icon svg { grid-area: 1 / 1; transition: transform var(--settle) var(--soft); }
+.connect-icon svg:first-child { transform: translateY(-200%); }
+.connect-text { position: relative; margin-left: 12px; transition: transform var(--settle) var(--soft); }
 .connect:active { transform: scale(0.985); }
-.connect:focus-visible .connect-fill { transform: none; }
-.connect:focus-visible .connect-text span:first-child { opacity: 0; }
-.connect:focus-visible .connect-text span:last-child { opacity: 1; }
+.connect::after { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--titanium); transform: scaleY(0); transition: transform var(--settle) var(--soft); }
+.connect[aria-current]::after { transform: none; }
 @media (hover: hover) {
   .connect:hover .connect-fill { transform: none; }
-  .connect:hover .connect-text span:first-child { opacity: 0; }
-  .connect:hover .connect-text span:last-child { opacity: 1; }
-  .connect:hover .connect-icon svg { transform: none; }
-  .connect:hover .connect-icon svg:first-child { transform: translate(160%, -160%); }
+  .connect:hover .connect-text { transform: translateX(6px); }
+  .connect:hover .connect-icon svg:first-child { transform: none; }
+  .connect:hover .connect-icon svg:last-child { transform: translateY(200%); }
 }
 
 .icon-btn { flex: none; width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; }
@@ -212,30 +229,72 @@ button:disabled { cursor: not-allowed; }
 .icon-sun, :root[data-theme="light"] .icon-moon { display: flex; }
 .icon-moon, :root[data-theme="light"] .icon-sun { display: none; }
 
-.panel-close { display: none; }
-.topbar, .hero-grid, .scrim { display: none; }
+.panel:focus { outline: none; }
+.topbar, .dock, .scrim, .progress { display: none; }
 
 .main { position: relative; isolation: isolate; flex: 1; min-width: 0; display: flex; flex-direction: column; }
-/* Crosses on the banner's grid, in the margins only. Both halves are the same, one is mirrored. They stay put while the page scrolls. */
-.ticks { position: sticky; top: 0; z-index: -1; flex: none; display: flex; height: 100dvh; margin-bottom: -100dvh; pointer-events: none; opacity: 0.5; }
-.ticks i {
-  --edge: max(50px, calc(100% - var(--col) / 2 - 16px));
-  flex: 1;
-  background:
-    conic-gradient(at 9px 1px, transparent 75%, var(--rule) 0) 18px 22px / 88px 88px,
-    conic-gradient(at 1px 9px, transparent 75%, var(--rule) 0) 22px 18px / 88px 88px;
-  mask-image: linear-gradient(to right, black, transparent var(--edge));
+/* The sidebar's grid, carried on across the page: clear in the margins, faint behind the text. It stays put while the page scrolls.
+   components/grid-lights.tsx lights its squares. */
+.lights { position: sticky; top: 0; z-index: -1; flex: none; height: 100dvh; margin-bottom: -100dvh; pointer-events: none; }
+.lights::before {
+  --edge: max(72px, calc(50% - var(--col) / 2));
+  /* The first layer lies over the lines and fades them. A mask would do the same, but is drawn again in every frame. */
+  --thin: color-mix(in srgb, var(--line) 62%, transparent);
+  --cover: color-mix(in srgb, var(--bg) 70%, transparent);
+  --clear: color-mix(in srgb, var(--bg) 0%, transparent);
+  content: ""; position: absolute; inset: 0;
+  background-image:
+    linear-gradient(to right, var(--clear), var(--cover) var(--edge), var(--cover) calc(100% - var(--edge)), var(--clear)),
+    linear-gradient(to right, transparent calc(100% - 1px), var(--thin) 0),
+    linear-gradient(to bottom, transparent calc(100% - 1px), var(--thin) 0);
+  background-size: 100% 100%, var(--cell) var(--cell), var(--cell) var(--cell);
 }
-.ticks i:last-child { transform: scaleX(-1); }
-.main-inner { flex: 1; display: flex; justify-content: center; padding: 88px clamp(32px, 4.5vw, 64px) 72px; }
-.main-inner.is-sub { padding-top: 56px; }
+.lights canvas { position: absolute; inset: 0; width: 100%; height: 100%; visibility: hidden; }
+
+/* The circuit line. components/circuit.tsx measures the page and draws it. .is-live means that the box rides it. */
+.circuit { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+.circuit svg { position: absolute; top: 0; overflow: visible; fill: none; stroke-width: 2; stroke-linejoin: miter; }
+.circuit > svg { stroke: var(--trace); }
+.circuit > svg rect { fill: var(--bg); stroke: var(--vermilion); }
+.circuit-view { position: sticky; top: 0; overflow: hidden; visibility: hidden; }
+.circuit.is-live .circuit-view { visibility: visible; }
+.circuit-past { position: absolute; inset: 0 0 50%; overflow: hidden; }
+.circuit-past svg { stroke: var(--vermilion); will-change: transform; }
+.circuit-box { position: absolute; left: 0; top: 50%; width: 16px; height: 16px; margin: -8px; background: var(--vermilion); box-shadow: 0 0 0 3px var(--bg), 0 0 0 4px var(--vermilion); will-change: transform; }
+
+/* A section's chip on that line. It lights up as the box passes behind it. */
+.chip-stop { position: relative; flex: none; width: 88px; height: 88px; margin-right: 24px; display: grid; place-items: center; background: var(--chip); color: var(--chip-off); border: 1px solid var(--line); }
+.chip-stop svg { width: 40px; height: 40px; stroke-width: 1; }
+.chip-stop::before, .chip-stop::after { content: ""; position: absolute; left: 50%; width: 10px; height: 5px; margin-left: -5px; background: var(--chip-off); }
+.chip-stop::before { top: -5px; }
+.chip-stop::after { bottom: -5px; }
+.chip-lit { position: absolute; inset: -1px; display: grid; place-items: center; background: var(--chip); color: var(--ink); border: 1px solid var(--vermilion); }
+.chip-lit::before, .chip-lit::after { content: ""; position: absolute; width: 14px; height: 14px; border: solid var(--vermilion); }
+.chip-lit::before { left: 6px; top: 6px; border-width: 2px 0 0 2px; }
+.chip-lit::after { right: 6px; bottom: 6px; border-width: 0 2px 2px 0; }
+
+/* The logo on its side, large, where that line begins. Its stage is a box of its own on small screens only. */
+.stage { display: contents; }
+.mark { display: none; }
+.mark-body { fill: var(--mark-fill); stroke: var(--mark-edge); stroke-width: 1px; }
+.mark-body path, .mark-loop, .mark-light { vector-effect: non-scaling-stroke; }
+.mark-loop { fill: none; stroke: var(--mark-loop); stroke-width: 2px; }
+.mark-light { fill: none; stroke: var(--vermilion); stroke-width: 3px; stroke-dasharray: 22 78; opacity: 0; transition: opacity var(--settle) ease-out; }
+.mark-boxes { fill: var(--vermilion); }
+
+.main-inner { flex: 1; display: flex; justify-content: center; padding: 56px clamp(32px, 4.5vw, 64px) 72px; }
+.main-inner.is-home { padding-top: 88px; }
 .main-bar { height: var(--bar); background: var(--vermilion); }
 
 /* The column is a container, so the blocks inside it respond to the room they have, not to the screen. */
 .page { width: 100%; max-width: var(--col); container: page / inline-size; display: flex; flex-direction: column; gap: 112px; }
-.page > main { display: flex; flex-direction: column; gap: 112px; }
-.is-sub .page > main { gap: 64px; }
+.page > main { display: flex; flex-direction: column; gap: 56px; }
+.is-home .page > main { gap: 184px; }
 .page > main:focus { outline: none; }
+.section { display: flex; flex-direction: column; gap: 64px; scroll-margin-top: 44px; }
+.section-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; }
+/* On a very tall window the last section still gets high enough to count as the current one. */
+#links { min-height: calc(100dvh - 520px); }
 
 /* ---------- type ---------- */
 .display, .title { font-weight: 700; overflow-wrap: break-word; }
@@ -256,13 +315,14 @@ button:disabled { cursor: not-allowed; }
 .gap-l { gap: 24px; }
 .gap-xl { gap: 40px; }
 .gap-2xl { gap: 56px; }
-.gap-3xl { gap: 88px; }
 
 /* ---------- home hero ---------- */
 .identity { display: flex; align-items: center; gap: 16px; }
 .avatar { width: 64px; height: 64px; object-fit: cover; border-radius: var(--radius); }
 .identity-name { font-size: 18px; line-height: 1.35; font-weight: 700; letter-spacing: -0.01em; }
 .identity-role { font-size: 13px; color: var(--muted); }
+
+.hero-middle { display: flex; align-items: center; justify-content: space-between; gap: 24px; }
 
 .tags { display: flex; flex-wrap: wrap; gap: 8px; }
 .tag {
@@ -288,6 +348,11 @@ button:disabled { cursor: not-allowed; }
     var(--k) 0 100% / 14px 1px, var(--k) 0 100% / 1px 14px,
     var(--k) 100% 100% / 14px 1px, var(--k) 100% 100% / 1px 14px;
 }
+
+/* ---------- rows to swipe ---------- */
+/* components/swipe-row.tsx. They only become rows on phones. */
+.swipe-box { display: contents; }
+.swipe-marks { display: none; }
 
 /* ---------- project cards ---------- */
 .cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
@@ -321,9 +386,6 @@ button:disabled { cursor: not-allowed; }
 /* ---------- lists ---------- */
 .section-head { display: flex; justify-content: space-between; align-items: center; gap: 16px; min-height: 44px; padding-bottom: 10px; border-bottom: 1px solid var(--rule); }
 .section-head + ul > .entry:last-child { border-bottom: 0; }
-.section-head.is-open { border-bottom: 0; padding-bottom: 0; }
-.head-link { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 12px; margin-right: -12px; font-size: 14px; font-weight: 600; white-space: nowrap; border-radius: var(--radius); }
-.count { font-size: 14px; color: var(--muted); }
 
 .row { display: flex; align-items: center; gap: 20px; padding: 18px 0; border-bottom: 1px solid var(--line); }
 .row.tap::before { inset: 0 -14px; }
@@ -341,12 +403,47 @@ button.row { width: 100%; text-align: left; }
   border: 1px solid var(--rule); border-radius: var(--radius); font-size: 14px; font-weight: 600; white-space: nowrap;
 }
 
+.btn { transition: color var(--fast) ease-out, transform var(--fast) var(--soft); }
 .btn-main { background: var(--ink); border-color: var(--ink); color: var(--bg); --hover: var(--vermilion); }
 @media (hover: hover) { .btn-main:hover { color: var(--white); } }
 .actions { display: flex; flex-wrap: wrap; gap: 12px; }
 
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .chip { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); font-size: 14px; font-weight: 500; }
+
+/* ---------- links ---------- */
+/* On hover the red square around the icon grows until it fills the tile. */
+.tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; }
+.tiles > li { position: relative; }
+.tiles > li:first-child { grid-column: 1 / -1; }
+/* Linktree branches out to the other four, drawn like the circuit line. */
+@container page (min-width: 801px) {
+  .tiles { row-gap: 56px; }
+  .tiles > li:not(:first-child)::before, .tiles > li:first-child::before, .tiles > li:first-child::after { content: ""; position: absolute; background: var(--trace); transition: background-color var(--settle) ease-out; }
+  .tiles > li:not(:first-child)::before { left: calc(50% - 1px); top: -28px; width: 2px; height: 28px; }
+  .tiles > li:first-child::before { left: calc(50% - 1px); top: 100%; width: 2px; height: 28px; }
+  .tiles > li:first-child::after { left: calc((100% - 72px) / 8 - 1px); right: calc((100% - 72px) / 8 - 1px); bottom: -29px; height: 2px; }
+  .tiles:has(> li:first-child .tile:hover) > li::before, .tiles:has(> li:first-child .tile:hover) > li::after { background: var(--vermilion); }
+}
+.tile { position: relative; isolation: isolate; display: flex; flex-direction: column; justify-content: space-between; gap: 40px; height: 100%; min-height: 176px; padding: 20px; overflow: hidden; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); transition: color var(--quick) ease-out, transform var(--fast) var(--soft); }
+.tile-fill { position: absolute; z-index: -1; left: 20px; top: 20px; width: 44px; height: 44px; background: var(--vermilion); transition: transform var(--settle) var(--soft); }
+.tile-icon { width: 44px; height: 44px; display: grid; place-items: center; color: var(--white); }
+.tile-icon svg { width: 22px; height: 22px; }
+.tile-out { position: absolute; right: 20px; top: 33px; color: var(--muted); transition: color var(--quick) ease-out, transform var(--settle) var(--soft); }
+.tile-text { display: flex; flex-direction: column; gap: 2px; }
+.tile-name { font-size: 20px; line-height: 1.3; font-weight: 700; letter-spacing: -0.015em; }
+.tile-handle { font-size: 13px; color: var(--muted); transition: color var(--quick) ease-out; }
+.tiles > li:first-child .tile-name { font-size: 32px; letter-spacing: -0.03em; }
+.tile:active { transform: scale(0.985); }
+.tile:focus-visible { color: var(--white); }
+.tile:focus-visible .tile-fill { transform: scale(56); }
+.tile:focus-visible :is(.tile-handle, .tile-out) { color: var(--white); }
+@media (hover: hover) {
+  .tile:hover { color: var(--white); }
+  .tile:hover .tile-fill { transform: scale(56); }
+  .tile:hover :is(.tile-handle, .tile-out) { color: var(--white); }
+  .tile:hover .tile-out { transform: translate(4px, -4px); }
+}
 
 /* ---------- records ---------- */
 .entry { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 32px; padding: 24px 0; border-bottom: 1px solid var(--line); }
@@ -363,7 +460,8 @@ button.row { width: 100%; text-align: left; }
 
 .slots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
 .slots-wide { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.slot { height: 100%; min-height: 176px; display: flex; flex-direction: column; gap: 10px; padding: 22px 24px; border: 1px dashed var(--line); font-size: 15px; line-height: 1.55; }
+.slot { height: 100%; min-height: 176px; display: flex; flex-direction: column; gap: 10px; padding: 22px 24px; background: var(--slot); border: 1px dashed var(--slot-edge); font-size: 15px; line-height: 1.55; }
+.slot-alone { min-height: 0; }
 .slot-row { height: auto; min-height: 0; margin-top: 8px; padding: 18px 20px; font-size: 14px; }
 .quote { flex: 1; margin: 0 0 16px; font-size: 19px; line-height: 1.5; text-wrap: pretty; }
 
@@ -421,19 +519,7 @@ button.row { width: 100%; text-align: left; }
 .graph-key span:first-child { margin-right: 4px; }
 .graph-key span:last-child { margin-left: 4px; }
 
-/* ---------- subpages ---------- */
-/* The infinity track. The solid box walks from the stop before to this page's stop, and the open box waits at the next one. */
-.page-head { position: relative; }
-.track { display: none; }
-@container page (min-width: 880px) {
-  .has-track { --track: 330px; }
-  .has-track > .title, .has-track > .lead { max-width: calc(100% - var(--track) - 24px); }
-  .track { display: block; position: absolute; right: 0; top: 0; z-index: -1; width: var(--track); height: calc(var(--track) * 2 / 3); overflow: visible; }
-}
-.track path { fill: var(--surface); stroke: var(--line); stroke-width: 1px; vector-effect: non-scaling-stroke; }
-.track-here { fill: var(--vermilion); translate: var(--here); animation: track-walk 320ms 160ms steps(4) both; }
-.track-next { fill: none; stroke: var(--vermilion); stroke-width: 0.28; translate: var(--next); }
-
+/* ---------- pages of their own ---------- */
 .back { align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-left: -12px; padding: 0 12px; font-size: 14px; color: var(--muted); border-radius: var(--radius); }
 .back:hover { color: var(--ink); }
 
@@ -444,9 +530,8 @@ button.row { width: 100%; text-align: left; }
 .about { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 40px 56px; align-items: start; }
 
 .carousel { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; background: var(--sumi); border: 1px solid var(--line); border-radius: var(--radius); }
-.shot { position: relative; display: block; flex: 0 0 100%; min-width: 0; scroll-snap-align: start; aspect-ratio: 16 / 9; }
+.shot { position: relative; display: block; overflow: hidden; flex: 0 0 100%; min-width: 0; scroll-snap-align: start; aspect-ratio: 16 / 9; }
 .shot:focus-visible { outline-color: var(--vermilion); outline-offset: -3px; }
-.shot-frame { width: 100%; height: 100%; overflow: hidden; }
 .shot img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
 .shot-cue { position: absolute; right: 12px; bottom: 12px; display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 12px; background: var(--sumi); color: var(--titanium); font-size: 13px; font-weight: 600; border: 1px solid var(--rule); }
 .carousel-foot { display: flex; align-items: flex-start; gap: 16px; }
@@ -481,6 +566,20 @@ button.row { width: 100%; text-align: left; }
 .pager-text { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .pager-title { font-size: 18px; line-height: 1.35; font-weight: 700; letter-spacing: -0.015em; }
 
+/* ---------- project sheet ---------- */
+/* components/project-sheet.tsx moves the parts. */
+.sheet { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: none; color: var(--ink); overflow: hidden; }
+.sheet::backdrop { background: none; }
+.sheet-scrim { position: absolute; inset: 0; background: rgb(8 8 10 / 0.76); }
+.sheet-box { position: absolute; inset: 28px max(28px, calc(50% - 584px)); }
+.sheet-surface { position: absolute; inset: 0; background: var(--bg); border: 1px solid var(--line); --corner: var(--vermilion); }
+.sheet-body { position: absolute; inset: 1px; overflow-y: auto; overscroll-behavior: contain; scrollbar-color: var(--rule) transparent; }
+.sheet-bar { position: sticky; top: 0; z-index: 2; height: 0; display: flex; justify-content: flex-end; }
+.sheet-bar .icon-btn { margin: 12px 12px 0 0; background: var(--surface); border: 1px solid var(--line); }
+.sheet-page { container: page / inline-size; padding: 48px clamp(20px, 5vw, 64px) calc(56px + env(safe-area-inset-bottom, 0px)); }
+.sheet-page .title { padding-right: 56px; }
+.sheet-flight { position: fixed; z-index: 3; max-width: none; object-fit: cover; object-position: top; transform-origin: 0 0; pointer-events: none; will-change: transform; }
+
 /* ---------- screenshot viewer ---------- */
 .viewer { width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: var(--viewer); color: var(--titanium); overflow: hidden; --hover: var(--charcoal); --rule: #6c6a66; --muted: #a3a09a; }
 .viewer::backdrop { background: transparent; }
@@ -497,18 +596,18 @@ button.row { width: 100%; text-align: left; }
 /* ---------- cursor ---------- */
 /* components/cursor.tsx moves these. It adds has-cursor only while the squares are on screen, so the system cursor never just vanishes. */
 .has-cursor, .has-cursor * { cursor: none !important; }
-.cursor { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; overflow: hidden; background: none; pointer-events: none; opacity: 0; view-transition-name: cursor; }
+.cursor { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; overflow: hidden; background: none; pointer-events: none; opacity: 0; transition: opacity var(--fast) ease-out; view-transition-name: cursor; }
 .has-cursor .cursor { opacity: 1; }
 .cursor { --mark: var(--vermilion); --ring: var(--vermilion); }
 .cursor.on-red { --mark: var(--titanium); }
 .cursor.ring-on-red { --ring: var(--titanium); }
 /* The square and the caret share one center, the exact pointer. One is always folded away. */
 .cursor-dot { position: absolute; left: -6px; top: -6px; width: 12px; height: 12px; display: grid; place-items: center; will-change: transform; }
-.cursor-dot span { grid-area: 1 / 1; width: 12px; height: 12px; background: var(--mark); box-shadow: 0 0 0 1.5px var(--white); transition: transform var(--fast) var(--out); }
+.cursor-dot span { grid-area: 1 / 1; width: 12px; height: 12px; background: var(--mark); box-shadow: 0 0 0 1.5px var(--white); transition: transform var(--quick) var(--soft), background-color var(--fast) ease-out; }
 .cursor-dot span:last-child { width: 3px; height: 22px; background: var(--vermilion); box-shadow: 0 0 0 1px var(--white); transform: scale(0); }
 .is-text .cursor-dot span:first-child { transform: scale(0); }
 .is-text .cursor-dot span:last-child { transform: none; }
-.cursor-ring i { position: absolute; left: 0; top: 0; width: 12px; height: 12px; border: 0 solid var(--ring); will-change: transform; }
+.cursor-ring i { position: absolute; left: 0; top: 0; width: 12px; height: 12px; border: 0 solid var(--ring); transition: border-color var(--fast) ease-out; will-change: transform; }
 .cursor-ring i:nth-child(1) { border-width: 2px 0 0 2px; }
 .cursor-ring i:nth-child(2) { border-width: 2px 2px 0 0; }
 .cursor-ring i:nth-child(3) { border-width: 0 2px 2px 0; }
@@ -518,17 +617,20 @@ button.row { width: 100%; text-align: left; }
 /* ---------- footer ---------- */
 .footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 24px; padding-top: 20px; border-top: 1px solid var(--line); font-size: 14px; color: var(--muted); }
 .footer > span { padding: 11px 0; }
-.footer ul { display: flex; flex-wrap: wrap; gap: 0 20px; }
-.footer li > * { display: inline-flex; align-items: center; min-height: 44px; }
-.footer a:hover, .footer button:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
+.footer-top { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-right: -12px; padding: 0 12px; border-radius: var(--radius); }
 
 /* ---------- width of the content column ---------- */
+@container page (min-width: 880px) {
+  .mark { display: block; flex: none; width: 336px; height: 224px; overflow: visible; }
+}
 @container page (max-width: 800px) {
   .split, .about, .slots { grid-template-columns: minmax(0, 1fr); }
+  .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .slot { min-height: 0; }
   .skill-group { grid-template-columns: minmax(0, 1fr); }
 }
 @container page (max-width: 620px) {
+  .chip-stop { display: none; }
   .cards { grid-template-columns: minmax(0, 1fr); }
   .cards > li:first-child .card-title { font-size: 20px; }
   .cards > li:first-child .card-summary { font-size: 15px; }
@@ -543,9 +645,13 @@ button.row { width: 100%; text-align: left; }
   .stop { grid-template-columns: minmax(0, 1fr); padding-left: 32px; }
 }
 @container page (max-width: 480px) {
+  .tiles { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .tile { flex-direction: row; justify-content: flex-start; align-items: center; gap: 16px; min-height: 0; padding: 14px; }
+  .tile-fill { left: 14px; top: 14px; }
+  .tile-out { position: static; margin-left: auto; }
+  .tile-name, .tiles > li:first-child .tile-name { font-size: 18px; letter-spacing: -0.015em; }
   .card-body { flex-direction: column; padding: 16px 16px 20px; }
   .card-meta { flex-direction: row; gap: 14px; }
-  .footer ul { gap: 0 16px; }
   .project-row { flex-wrap: wrap; gap: 8px 14px; }
   .project-row .row-body { flex-basis: 100%; }
   .carousel-foot { flex-wrap: wrap; }
@@ -559,59 +665,213 @@ button.row { width: 100%; text-align: left; }
 }
 
 /* ---------- phones and tablets ---------- */
+/* The sidebar lies down: its squares become the dock at the bottom, and the full menu slides up from behind it. */
 @media (max-width: 900px) {
-  .shell { flex-direction: column; }
+  :root {
+    --dock: 58px;
+    --top: 52px;
+    --safe-b: env(safe-area-inset-bottom, 0px);
+    --safe-l: env(safe-area-inset-left, 0px);
+    --safe-r: env(safe-area-inset-right, 0px);
+  }
+  /* What the keyboard reaches stays clear of both bars. */
+  html { scroll-padding: calc(var(--top) + 12px) 0 calc(var(--dock) + var(--safe-b) + 16px); }
   html:has(.panel.is-open) { overflow: hidden; }
-  .panel { position: fixed; inset: 0 auto 0 0; visibility: hidden; transform: translateX(-100%); transition: transform 220ms var(--out), visibility 0s 220ms; view-transition-name: panel; }
-  .panel.is-open { visibility: visible; transform: none; transition: transform 220ms var(--out); }
-  .panel-close { display: inline-flex; position: absolute; top: 0; right: 0; }
+  .shell { flex-direction: column; }
+
+  .dock {
+    position: fixed; inset: auto 0 0; z-index: 31; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr));
+    height: calc(var(--dock) + var(--safe-b)); padding: 0 var(--safe-r) var(--safe-b) var(--safe-l);
+    background: var(--sumi); color: var(--panel-text); box-shadow: inset 0 1px 0 var(--panel-line); view-transition-name: dock;
+  }
+  .dock :focus-visible { outline-color: var(--titanium); outline-offset: -4px; }
+  /* --at comes from components/dock.tsx. */
+  .dock-walker { position: absolute; grid-area: 1 / 1 / 2 / 2; inset: 0; background: var(--vermilion); transform: translateX(calc(var(--at) * 100%)); transition: transform 560ms var(--spring), opacity var(--quick) ease-out; }
+  .dock-walker.is-in { opacity: 0; }
+  .dock-item { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; min-width: 0; font-size: 11px; line-height: 1; font-weight: 500; letter-spacing: -0.01em; color: var(--panel-muted); transition: color var(--quick) ease-out; }
+  .dock-item:not(:last-child)::after { content: ""; position: absolute; right: 0; top: 0; bottom: 0; width: 1px; background: var(--panel-line); }
+  .dock-item > * { transition: transform var(--quick) var(--soft); }
+  .dock-item:active > * { transform: scale(0.9); }
+  .dock-item.is-lit { color: var(--white); }
+  .dock-swap { display: grid; }
+  .dock-swap svg { grid-area: 1 / 1; transition: opacity var(--quick) ease-out, transform var(--settle) var(--soft); }
+  .dock-swap.is-open svg:first-child, .dock-swap:not(.is-open) svg:last-child { opacity: 0; transform: rotate(90deg); }
+
+  .panel {
+    position: fixed; inset: auto 0 calc(var(--dock) + var(--safe-b)); width: auto; height: auto; max-height: calc(100dvh - var(--dock) - var(--safe-b) - 24px);
+    padding: 0 var(--safe-r) 0 var(--safe-l); border-top: 2px solid var(--vermilion); box-shadow: none; --cell: 48px;
+    visibility: hidden; transform: translateY(100%); transition: transform 420ms var(--soft), visibility 0s 420ms; view-transition-name: panel;
+  }
+  .panel.is-open { visibility: visible; transform: none; transition: transform 420ms var(--soft); }
+  .panel-id, .panel-foot .icon-btn, .panel-bar { display: none; }
+  .panel-grid { flex: none; container-type: inline-size; background: none; }
+  .panel nav ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .panel nav li { box-shadow: inset -1px -1px 0 var(--panel-line); }
+  .nav-link { padding-right: 8px; font-size: 13px; line-height: 1.25; white-space: normal; }
+  .nav-icon { align-self: stretch; align-items: center; margin-right: 10px; box-shadow: inset -1px 0 0 var(--panel-line); }
+  .panel nav li:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .walker { transform: translate(calc(var(--pair-col) * 50cqi), calc(var(--pair-row) * var(--cell))); }
+  .panel-foot { border-top: 0; }
+  .panel-place { padding: 12px 16px; }
+  .panel-place > div { flex: 1; display: flex; justify-content: space-between; align-items: center; }
   .scrim { display: block; position: fixed; inset: 0; z-index: 20; width: 100%; background: var(--scrim); animation: appear var(--quick) ease-out; }
 
   .topbar {
-    position: sticky; top: 0; z-index: 10; display: flex; align-items: center; height: 56px; padding: 0 6px; gap: 6px;
+    position: sticky; top: 0; z-index: 10; display: flex; align-items: center; height: var(--top); padding: 0 calc(6px + var(--safe-r)) 0 calc(6px + var(--safe-l)); gap: 4px;
     background: var(--sumi); color: var(--titanium); border-bottom: 1px solid var(--panel-line);
     view-transition-name: topbar;
     --hover: var(--panel-hover);
   }
   .topbar :focus-visible { outline-color: var(--titanium); outline-offset: -2px; }
-  .topbar-name { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; height: 44px; font-size: 16px; font-weight: 700; letter-spacing: -0.015em; white-space: nowrap; }
-  .hero-grid { display: block; position: relative; height: calc(var(--cell) * 3); background-color: var(--sumi); overflow: hidden; }
-  .hero-grid .square-solid { transform: translate(calc(var(--cell) * 4), 0); }
-  .hero-grid .square-open { transform: translate(calc(var(--cell) * 5), var(--cell)); }
+  .topbar-logo { flex: none; width: 44px; height: 44px; display: grid; place-items: center; }
+  .topbar-place { flex: 1; min-width: 0; display: grid; font-size: 15px; line-height: 24px; font-weight: 700; letter-spacing: -0.015em; }
+  .topbar-place span { grid-area: 1 / 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .topbar-place .is-out { opacity: 0; animation: leave var(--quick) ease-out both; }
+  .topbar-place .is-new { animation: arrive var(--settle) var(--soft) both; }
 
-  .main { min-height: 100dvh; }
-  .ticks { display: none; }
-  .main-inner { padding: 40px clamp(16px, 4vw, 32px) 48px; }
-  .main-inner.is-sub { padding-top: 20px; }
-  .page, .page > main { gap: 80px; }
-  .is-sub .page > main { gap: 48px; }
-  .gap-3xl { gap: 72px; }
+  .main { min-height: 100dvh; padding-bottom: calc(var(--dock) + var(--safe-b)); }
+  .main-bar { display: none; }
+  .main-inner { --gutter: max(clamp(16px, 4vw, 32px), var(--safe-l), var(--safe-r)); padding: 40px var(--gutter) 48px; }
+  .main-inner.is-home { padding-top: 0; }
+  .page { gap: 80px; }
+  .page > main { gap: 40px; }
+  .is-home .page > main { gap: 104px; }
+  .section { gap: 40px; scroll-margin-top: 16px; }
+
+  /* The large logo opens the page. */
+  .hero-middle { display: contents; }
+  .stage { order: -1; display: grid; place-items: center; height: calc(var(--cell) * 5); margin: 0 calc(var(--gutter) * -1); background: none; }
+  .stage .mark { display: block; width: calc(var(--cell) * 6); height: calc(var(--cell) * 4); overflow: visible; }
+
+  .sheet-box { inset: 0; }
+  .sheet-surface { border: 0; }
+  .sheet-surface::after { display: none; }
+  .sheet-body { inset: 0; }
+}
+
+/* Phones: one column, 620px at most, which is where the blocks above also change to their narrow form. */
+@media (max-width: 673px) {
+  .main-inner { --gutter: max(20px, 50vw - 310px); padding-top: 24px; }
+  .page { gap: 56px; }
+  .page > main { gap: 32px; }
+  .is-home .page > main { gap: 72px; }
+  .section { gap: 28px; scroll-margin-top: 8px; }
+  .hero.gap-xl, .hero .gap-xl { gap: 28px; }
+
+  /* No lines behind the text, and none in the margin: the line lies under the top bar. */
+  .lights::before, .circuit { display: none; }
+  /* Only the large logo has a grid. One of its lines runs through the middle, so the logo sits on the squares. */
+  .stage {
+    background-image:
+      linear-gradient(to right, transparent calc(100% - 1px), var(--line) 0),
+      linear-gradient(to bottom, transparent calc(100% - 1px), var(--line) 0);
+    background-size: var(--cell) var(--cell); background-position: calc(50% + var(--cell) / 2) 0; border-bottom: 1px solid var(--line);
+  }
+
+  .display { font-size: clamp(31px, 9.2vw, 44px); }
+  .title { font-size: 28px; }
+  .lead { font-size: 16px; line-height: 1.6; }
+
+  /* The chip stands in front of the title. */
+  .section-top { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 14px; }
+  .section-top > .stack { display: contents; }
+  .section-top .lead { grid-column: 1 / -1; }
+  .chip-stop { order: -1; display: grid; width: 44px; height: 44px; margin: 0; }
+  .chip-stop svg { width: 22px; height: 22px; stroke-width: 1.4; }
+  .chip-stop::before, .chip-stop::after { display: none; }
+  .chip-lit::before, .chip-lit::after { width: 8px; height: 8px; }
+  .chip-lit::before { left: 3px; top: 3px; }
+  .chip-lit::after { right: 3px; bottom: 3px; }
+
+  /* The role first, who it is for below it. */
+  .fact, .fact:first-child { position: relative; flex-direction: column-reverse; justify-content: flex-end; align-items: stretch; gap: 1px; padding: 12px 0 12px 22px; border-top: 1px solid var(--line); }
+  .fact::before { content: ""; position: absolute; left: 0; top: 19px; width: 9px; height: 9px; background: var(--vermilion); }
+
+  .swipe-box { display: flex; flex-direction: column; gap: 14px; }
+  .swipe {
+    display: flex; gap: 12px; margin: -4px calc(var(--gutter) * -1); padding: 4px var(--gutter);
+    overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-inline: var(--gutter); scrollbar-width: none;
+  }
+  .swipe > li { flex: 0 0 86%; min-width: 0; scroll-snap-align: start; }
+  .swipe-marks { display: flex; gap: 9px; padding: 2px 0; }
+  .swipe-marks span { position: relative; width: 9px; height: 9px; box-shadow: inset 0 0 0 1.5px var(--vermilion); }
+  .swipe-marks span::after { content: ""; position: absolute; inset: 0; background: var(--vermilion); transform: scale(0); transition: transform var(--quick) var(--soft); }
+  .swipe-marks .is-at::after { transform: none; }
+
+  .about { gap: 24px; }
+  .portrait { max-width: none; }
+  .portrait img { aspect-ratio: 4 / 3; object-fit: cover; object-position: 50% 40%; }
+  .actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .actions .btn { padding: 0 8px; }
+  .band .btn, .strip .btn { width: 100%; }
+
+  .stop { padding-bottom: 28px; }
+  .entry { padding: 18px 0; }
+  .slot { padding: 18px 20px; }
+
+  .section-head { flex-wrap: wrap; gap: 0 16px; }
+  /* The year is wider than the phone, and its older part fades out to the left. */
+  .graph { mask-image: linear-gradient(to right, transparent, #000 28px); }
+
+  /* Every project says what it was built with, so the skills can do without their links here. */
+  .skill-key { padding-bottom: 14px; font-size: 13px; }
+  .skill-group { gap: 8px; padding: 18px 0; }
+  .skill-group .section-title { font-size: 17px; }
+  .skills { display: flex; flex-wrap: wrap; gap: 2px 22px; }
+  .skill-use { display: none; }
+}
+
+/* A phone on its side: the menu needs the height for its sections. */
+@media (max-width: 900px) and (max-height: 480px) {
+  .panel { --cell: 44px; max-height: calc(100dvh - var(--dock) - var(--safe-b)); }
+  .panel-place { display: none; }
+}
+
+/* The smallest phones */
+@media (max-width: 359px) {
+  .panel { --cell: 44px; }
+  .dock-item { font-size: 10px; letter-spacing: -0.02em; }
+  .nav-link { padding-right: 0; font-size: 12px; letter-spacing: -0.01em; }
+  .nav-icon { margin-right: 8px; }
+}
+
+/* The circuit line of a phone. Only with scroll timelines: without them it could not say where the visitor is. */
+@media (max-width: 673px) and (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll()) {
+    .progress { display: block; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; container-type: inline-size; }
+    .progress-past { height: 100%; background: var(--vermilion); transform-origin: 0 0; }
+    .progress-box { position: absolute; left: 0; top: -4px; width: 10px; height: 10px; background: var(--vermilion); box-shadow: 0 0 0 2px var(--sumi); }
+  }
 }
 
 /* ---------- motion ---------- */
 @keyframes appear { from { opacity: 0; } }
-@keyframes rise { from { opacity: 0; transform: translateY(14px); } }
-@keyframes walk-in { from { translate: calc(var(--cell) * -3) 0; } }
-@keyframes track-walk { from { translate: var(--from); } }
+@keyframes rise { from { opacity: 0; transform: translateY(20px); } }
+/* Not quite 0: the browser prepares what it will show soon, but skips what is fully invisible. That would cost a stutter on arrival. */
+@keyframes settle { from { opacity: 0.01; transform: translateY(36px); } }
+@keyframes leave { from { opacity: 1; } to { opacity: 0; transform: translateY(-10px); } }
+@keyframes arrive { from { opacity: 0; transform: translateY(10px); } }
+@keyframes fill { from { transform: scaleX(0); } }
+@keyframes along { to { transform: translateX(calc(100cqi - 10px)); } }
 @keyframes draw { from { transform: scaleY(0); } }
+@keyframes run { to { stroke-dashoffset: -100; } }
 @keyframes wipe {
   from { clip-path: inset(0 calc(100% - var(--wipe-from)) 0 0); }
-  to { clip-path: inset(0 calc(100% - var(--wipe-to)) 0 0); }
+  to { clip-path: inset(0 0 0 0); }
 }
 
-/* The logo spells itself: S, then A, then 8, then infinity. Each part is lit during the readings it belongs to. */
-@keyframes logo-s { 0%, 24% { opacity: 1; } 25%, 49% { opacity: 0.16; } 50%, 100% { opacity: 1; } }
-@keyframes logo-leg { 0%, 24% { opacity: 0; } 25%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
-@keyframes logo-lower { 0%, 24% { opacity: 0.16; } 25%, 100% { opacity: 1; } }
-@keyframes logo-upper { 0%, 49% { opacity: 0.16; } 50%, 100% { opacity: 1; } }
-@keyframes logo-open { 0%, 24% { opacity: 0.16; } 25%, 49% { opacity: 1; } 50%, 74% { opacity: 0.16; } 75%, 100% { opacity: 1; } }
-@keyframes logo-solid { 0%, 74% { opacity: 0.16; } 75%, 100% { opacity: 1; } }
-@keyframes logo-turn { 0%, 58% { transform: none; } 72%, 84% { transform: rotate(90deg); } 100% { transform: none; } }
+/* The logo spells itself: S, then A, then 8, then infinity. Each part glows during the readings it belongs to and fades between them. */
+@keyframes logo-s { 0%, 18% { opacity: 1; } 32%, 44% { opacity: 0.16; } 58%, 100% { opacity: 1; } }
+@keyframes logo-leg { 0%, 18% { opacity: 0; } 32%, 44% { opacity: 1; } 58%, 100% { opacity: 0; } }
+@keyframes logo-lower { 0%, 18% { opacity: 0.16; } 32%, 100% { opacity: 1; } }
+@keyframes logo-upper { 0%, 44% { opacity: 0.16; } 58%, 100% { opacity: 1; } }
+@keyframes logo-open { 0%, 18% { opacity: 0.16; } 32%, 44% { opacity: 1; } 58%, 70% { opacity: 0.16; } 84%, 100% { opacity: 1; } }
+@keyframes logo-solid { 0%, 70% { opacity: 0.16; } 84%, 100% { opacity: 1; } }
 
 @media (prefers-reduced-motion: no-preference) {
-  .logo { transition: transform 240ms var(--out); }
-  .home-link:is(:hover, :focus-visible) .logo { transform: rotate(90deg); transition-delay: 640ms; }
-  .home-link:is(:hover, :focus-visible) .logo path, :root[data-intro] .logo path { animation-duration: 800ms; animation-fill-mode: both; }
+  .logo { transition: transform var(--settle) var(--spring); }
+  .home-link:is(:hover, :focus-visible) .logo { transform: rotate(90deg); transition: transform 640ms var(--spring) 960ms; }
+  .home-link:is(:hover, :focus-visible) .logo path, :root[data-intro] .logo path { animation-duration: 1200ms; animation-timing-function: ease-in-out; animation-fill-mode: both; }
   .home-link:is(:hover, :focus-visible) .logo .logo-s, :root[data-intro] .logo .logo-s { animation-name: logo-s; }
   .home-link:is(:hover, :focus-visible) .logo .logo-leg, :root[data-intro] .logo .logo-leg { animation-name: logo-leg; }
   .home-link:is(:hover, :focus-visible) .logo .logo-upper, :root[data-intro] .logo .logo-upper { animation-name: logo-upper; }
@@ -619,46 +879,57 @@ button.row { width: 100%; text-align: left; }
   .home-link:is(:hover, :focus-visible) .logo .logo-solid, :root[data-intro] .logo .logo-solid { animation-name: logo-solid; }
   .home-link:is(:hover, :focus-visible) .logo .logo-open, :root[data-intro] .logo .logo-open { animation-name: logo-open; }
 
-  /* The line of the timeline is drawn by scrolling. Browsers without scroll timelines show it complete. */
+  .mark-light { animation: run 3.2s linear infinite paused; }
+  .mark:hover .mark-light { opacity: 1; animation-play-state: running; }
+
+  /* Tied to the scroll position. Browsers without scroll timelines show everything in its final state. */
   @supports (animation-timeline: view()) {
     .timeline::after { animation: draw linear both; animation-timeline: view(); animation-range: cover 4% cover 50%; }
+    .chip-lit { animation: appear linear both; animation-timeline: view(); animation-range: cover 44% cover 52%; }
+    .section-top > .stack, .about, .slots > li, .band, .entry, .stop, .cards > li, .project-row, .graph-body, .skill-group, .tiles > li {
+      animation: settle var(--soft) both; animation-timeline: view(); animation-range: cover 0% cover 26%;
+    }
+    /* On phones a row arrives as a whole: its items lie in a scroller of their own. */
+    @media (max-width: 673px) {
+      .swipe > li { animation: none; }
+      .section-top, .swipe { animation: settle var(--soft) both; animation-timeline: view(); animation-range: cover 0% cover 26%; }
+    }
+    /* The name is already large at the start of the page. It moves into the bar as it scrolls out of sight. */
+    .topbar-place.is-start { animation: appear linear both; animation-timeline: scroll(root); animation-range: 220px 300px; }
+    .progress-past { animation: fill linear both; animation-timeline: scroll(root); }
+    .progress-box { animation: along linear both; animation-timeline: scroll(root); }
   }
 }
 
 /* Opening of the first visit: the logo spells itself while the headline rises. The head script adds data-intro.
    Without it everything is simply there. */
-:root[data-intro] .logo { animation: logo-turn 950ms var(--out) both; }
-:root[data-intro] .logo path { animation-duration: 560ms; }
-:root[data-intro] .hero-grid .square-solid { animation: walk-in 240ms steps(3) both; }
-:root[data-intro] .hero-grid .square-open { animation: appear 1ms 260ms both; }
-:root[data-intro] .title-line { animation: rise 320ms 200ms var(--out) both; }
-:root[data-intro] .title-second { animation-delay: 300ms; }
+:root[data-intro] .hero > *, :root[data-intro] .hero-middle > * { animation: rise 640ms 160ms var(--soft) both; }
+:root[data-intro] .hero > :first-child { animation-delay: 0ms; }
+:root[data-intro] .hero > :nth-child(2) { animation-delay: 80ms; }
 
 /* Page change: the old page leaves fast, the new one arrives a little slower. */
 ::view-transition { pointer-events: none; }
-::view-transition-old(.page-fade) { animation: appear 90ms ease-in reverse both; }
-::view-transition-new(.page-fade) { animation: appear 200ms 70ms ease-out both; }
-
-/* Card screenshot to project page. Cover keeps the picture in proportion while the box grows. */
-::view-transition-group(.shot-morph) { animation-duration: var(--settle); animation-timing-function: var(--out); z-index: 1; }
-::view-transition-old(.shot-morph),
-::view-transition-new(.shot-morph) { width: 100%; height: 100%; object-fit: cover; object-position: top; overflow: clip; }
+::view-transition-old(.page-fade) { animation: appear 140ms ease-in reverse both; }
+::view-transition-new(.page-fade) { animation: appear 320ms 90ms ease-out both; }
 
 /* These stay in place and keep updating while the page behind them changes. */
 ::view-transition-group(topbar) { animation: none; z-index: 2; }
 ::view-transition-group(panel) { animation: none; z-index: 3; }
-::view-transition-group(cursor) { animation: none; z-index: 4; }
+::view-transition-group(dock) { animation: none; z-index: 4; }
+::view-transition-group(cursor) { animation: none; z-index: 5; }
 ::view-transition-old(topbar),
 ::view-transition-old(panel),
+::view-transition-old(dock),
 ::view-transition-old(cursor) { display: none; }
 ::view-transition-new(topbar),
 ::view-transition-new(panel),
+::view-transition-new(dock),
 ::view-transition-new(cursor) { animation: none; }
 
-/* Theme change: the new theme crosses the page one banner square at a time. components/theme.tsx sets the variables. */
+/* Theme change: the new theme glides across the page from the edge of the sidebar. components/theme.tsx sets the variables. */
 :root[data-wipe]::view-transition-old(root) { animation: none; }
-:root[data-wipe]::view-transition-new(root) { animation: wipe var(--wipe-time) steps(var(--wipe-steps)) both; }
-:root[data-wipe] * , :root[data-wipe] *::before { transition: none !important; }
+:root[data-wipe]::view-transition-new(root) { animation: wipe var(--wipe-time) cubic-bezier(0.65, 0, 0.35, 1) both; }
+:root[data-wipe] *, :root[data-wipe] *::before, :root[data-wipe] *::after { transition: none !important; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }

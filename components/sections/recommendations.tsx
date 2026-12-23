@@ -1,13 +1,12 @@
-import { SectionPage, sectionMetadata } from "@/components/section-page";
+import { Section } from "@/components/section";
 import { Slot, Value } from "@/components/slot";
+import { SwipeRow } from "@/components/swipe-row";
 import { RECOMMENDATIONS } from "@/lib/data";
 
-export const metadata = sectionMetadata("/recommendations");
-
-export default function RecommendationsPage() {
+export function Recommendations() {
   return (
-    <SectionPage href="/recommendations">
-      <ul className="slots slots-wide">
+    <Section id="recommendations">
+      <SwipeRow className="slots slots-wide">
         {RECOMMENDATIONS.map((r, i) => (
           <li key={i}>
             <Slot>
@@ -19,7 +18,7 @@ export default function RecommendationsPage() {
             </Slot>
           </li>
         ))}
-      </ul>
-    </SectionPage>
+      </SwipeRow>
+    </Section>
   );
 }

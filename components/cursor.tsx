@@ -8,16 +8,16 @@ const FREE = 24; // Side of the outlined square while it follows
 const ARM = 12; // Side of a corner piece. Half of FREE, so four of them close the square. Matches .cursor-ring i in globals.css.
 const GAP = 5; // Space between the outline and the control it frames
 const PRESS = 3; // How far the outline tightens on press
-const PULL = 1024; // Spring that moves the outline. Higher is faster.
-const DRAG = 52; // Friction of that spring. Just enough that it does not swing past its goal.
+const PULL = 640; // Spring that moves the outline. Higher is faster.
+const DRAG = 43; // Friction of that spring. Just enough that it does not swing past its goal.
 const STEP_S = 0.004; // The spring is computed in steps this long, so it moves the same at any frame rate.
 const WATCH_MS = 600; // After a click or page change, controls can move or vanish without a pointer event.
 const SCROLL_REST_MS = 90; // The outline lets go while the page scrolls and looks again after this pause.
 
 const ALLOWED = "(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) and (forced-colors: none)";
 const CONTROLS = "a[href], button:not(:disabled)";
-const RED = ".connect, .btn-main, .square-solid, .panel-bar, .main-bar, [aria-current='page'] .nav-icon";
-const RED_CONTROLS = ".connect, .nav-link[aria-current='page']"; // The outline lies on top of these, not around them.
+const RED = ".connect, .btn-main, .tile, .square-solid, .panel-bar, .main-bar, [aria-current] .nav-icon";
+const RED_CONTROLS = ".connect, .nav-link[aria-current]"; // The outline lies on top of these, not around them.
 const NEAR = 5; // Space around a line of text that still counts as text, so the caret does not flicker between lines.
 const SIDES = ["x", "y", "w", "h"] as const;
 
@@ -76,10 +76,14 @@ function startCursor(layer: HTMLElement) {
       const r = rects.find((c) => at.x >= c.left && at.x <= c.right && at.y >= c.top && at.y <= c.bottom) ?? rects[0];
       if (r) {
         const gap = (control.closest(".panel, .topbar, .carousel") ? -1 : GAP) - squeeze;
+        // The outline stays inside the window, and inside an open project.
+        const sheet = control.closest(".sheet-body")?.getBoundingClientRect();
+        const top = Math.max(0, sheet?.top ?? 0);
+        const bottom = Math.min(window.innerHeight, sheet?.bottom ?? Infinity);
         // Whole pixels, so the corners are sharp when they rest.
         const x = Math.round(Math.max(1, r.left - gap));
-        const y = Math.round(Math.max(1, r.top - gap));
-        return { x, y, w: Math.round(Math.min(root.clientWidth - 1, r.right + gap)) - x, h: Math.round(Math.min(window.innerHeight - 1, r.bottom + gap)) - y };
+        const y = Math.round(Math.max(top + 1, r.top - gap));
+        return { x, y, w: Math.round(Math.min(root.clientWidth - 1, r.right + gap)) - x, h: Math.round(Math.min(bottom - 1, r.bottom + gap)) - y };
       }
     }
     return { x: at.x + DOT / 2 + squeeze, y: at.y + DOT / 2 + squeeze, w: FREE - squeeze * 2, h: FREE - squeeze * 2 };

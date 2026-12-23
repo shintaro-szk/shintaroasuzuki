@@ -50,9 +50,9 @@ function monthLabel(week: Day[], index: number) {
 export async function Contributions() {
   const year = await loadYear();
   return (
-    <section>
+    <div>
       <div className="section-head">
-        <h2 className="section-title">On GitHub</h2>
+        <h3 className="section-title">On GitHub</h3>
         {year && <span className="small">{year.total.toLocaleString("en-US")} contributions in the last year</span>}
       </div>
       <div className="stack gap-m graph-body">
@@ -71,6 +71,6 @@ export async function Contributions() {
         )}
         <p><a href={GITHUB_URL} target="_blank" rel="noreferrer" className="link link-alone">See {HANDLE} on GitHub</a></p>
       </div>
-    </section>
+    </div>
   );
 }

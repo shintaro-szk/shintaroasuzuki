@@ -1,51 +1,42 @@
-import Image from "next/image";
-import Link from "next/link";
-import { Contributions } from "@/components/contributions";
 import { Page } from "@/components/page";
-import { ProjectCards, ProjectRows } from "@/components/project-list";
-import { BUILT, FACTS, HEADLINE, INTRO, LEARNING, NAME, TAGLINE, TAGS } from "@/lib/data";
+import { ProjectDetail } from "@/components/project-detail";
+import { ProjectSheet } from "@/components/project-sheet";
+import { About } from "@/components/sections/about";
+import { Blog } from "@/components/sections/blog";
+import { Education } from "@/components/sections/education";
+import { Experience } from "@/components/sections/experience";
+import { Home } from "@/components/sections/home";
+import { Honors } from "@/components/sections/honors";
+import { Licenses } from "@/components/sections/licenses";
+import { Links } from "@/components/sections/links";
+import { Projects } from "@/components/sections/projects";
+import { Publications } from "@/components/sections/publications";
+import { Recommendations } from "@/components/sections/recommendations";
+import { Services } from "@/components/sections/services";
+import { Skills } from "@/components/sections/skills";
+import { PROJECTS } from "@/lib/data";
 
-export default function Home() {
+const SHEETS = PROJECTS.map((p) => ({ slug: p.slug, title: p.title, content: <ProjectDetail project={p} inSheet /> }));
+
+// The whole site. The order is the order of the menu (see SECTIONS in lib/data.ts).
+export default function OnePage() {
   return (
-    <Page>
-      <section className="stack gap-xl">
-        <div className="identity">
-          <Image src="/avatar.jpg" alt="" width={64} height={64} className="avatar" preload />
-          <div>
-            <p className="identity-name">{NAME}</p>
-            <p className="identity-role mono">{TAGLINE}</p>
-          </div>
-        </div>
-
-        <h1 className="display">
-          <span className="title-line">{HEADLINE.first}</span>{" "}
-          <span className="title-line title-second">{HEADLINE.second}</span>
-        </h1>
-
-        <p className="lead">
-          {INTRO} <Link href="/about" className="link">More about me</Link>
-        </p>
-
-        <ul className="tags">
-          {TAGS.map((t) => <li key={t.label} className={`tag tag-${t.tone} mono`}>{t.label}</li>)}
-        </ul>
-
-        <dl className="facts">
-          {FACTS.map((f) => (
-            <div key={f.label} className="fact">
-              <dt>{f.label}</dt>
-              <dd>{f.value}</dd>
-            </div>
-          ))}
-        </dl>
-      </section>
-
-      <div className="stack gap-3xl">
-        <ProjectCards title="Things I built" projects={BUILT} linkToAll />
-        <ProjectRows title="Learning in the open" projects={LEARNING} />
-      </div>
-
-      <Contributions />
-    </Page>
+    <ProjectSheet sheets={SHEETS}>
+      <Page>
+        <Home />
+        <About />
+        <Services />
+        <Blog />
+        <Experience />
+        <Education />
+        <Licenses />
+        <Projects />
+        <Skills />
+        <Recommendations />
+        <Publications />
+        <Honors />
+        <Links />
+      </Page>
+    </ProjectSheet>
   );
 }
