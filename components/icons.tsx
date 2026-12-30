@@ -38,5 +38,6 @@ export const Icons = {
   close: () => <Glyph><path d="M4 4l10 10M14 4L4 14" /></Glyph>,
   sun: () => <Glyph><path d="M6 6h6v6H6zM9 1.5v1.2M9 15.3v1.2M1.5 9h1.2M15.3 9h1.2M3.7 3.7l.8.8M13.5 13.5l.8.8M14.3 3.7l-.8.8M4.5 13.5l-.8.8" /></Glyph>,
   moon: () => <Glyph><path d="M8 2.8A6.4 6.4 0 1 0 15.2 10 5 5 0 0 1 8 2.8z" strokeLinejoin="round" /></Glyph>,
+  play: () => <Glyph><path d="M5 3l9.5 6L5 15z" fill="currentColor" /></Glyph>,
   expand: () => <Glyph><path d="M3 7V3h4M15 11v4h-4M11 3h4v4M7 15H3v-4" /></Glyph>,
 };

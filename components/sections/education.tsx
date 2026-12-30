@@ -1,5 +1,5 @@
 import { EntryRow } from "@/components/entry";
-import { ProjectLink } from "@/components/project-sheet";
+import { SheetLink } from "@/components/sheet";
 import { Section } from "@/components/section";
 import { EDUCATION } from "@/lib/data";
 
@@ -12,7 +12,7 @@ export function Education() {
             <p className="small">Work from this time</p>
             <ul className="chips">
               {school.related.map((r) => (
-                <li key={r.href}><ProjectLink href={r.href} className="chip tap">{r.label}</ProjectLink></li>
+                <li key={r.href}><SheetLink href={r.href} className="chip tap">{r.label}</SheetLink></li>
               ))}
             </ul>
           </EntryRow>

@@ -1,5 +1,5 @@
 import { ProjectCard } from "@/components/project-card";
-import { ProjectLink } from "@/components/project-sheet";
+import { SheetLink } from "@/components/sheet";
 import { SwipeRow } from "@/components/swipe-row";
 import { STATUS_LABEL, type Project } from "@/lib/data";
 
@@ -23,7 +23,7 @@ export function ProjectRows({ title, projects }: ListProps) {
       <ul>
         {projects.map((p) => (
           <li key={p.slug}>
-            <ProjectLink href={`/projects/${p.slug}`} className="row project-row tap">
+            <SheetLink href={`/projects/${p.slug}`} className="row project-row tap">
               <div className="row-body">
                 <h4 className="row-title">{p.title}</h4>
                 <p className="row-sub">{p.summary}</p>
@@ -32,7 +32,7 @@ export function ProjectRows({ title, projects }: ListProps) {
                 {p.status && <span className="status">{STATUS_LABEL[p.status]}</span>}
                 <span>{p.kind}</span>
               </div>
-            </ProjectLink>
+            </SheetLink>
           </li>
         ))}
       </ul>

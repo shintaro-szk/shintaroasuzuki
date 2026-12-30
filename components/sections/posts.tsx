@@ -1,32 +1,15 @@
-import Link from "next/link";
+import { PostGallery } from "@/components/post-gallery";
 import { Section } from "@/components/section";
-import { Slot, Value } from "@/components/slot";
 import { POSTS } from "@/lib/data";
-import { formatDate } from "@/lib/dates";
+import { mediaLabel } from "@/lib/media";
+
+// The row only gets what the cards show. The texts are in the sheets already (see app/page.tsx).
+const CARDS = POSTS.map(({ slug, title, opening, media, focus }) => ({ href: `/posts/${slug}`, title, opening, cover: media[0], focus, label: mediaLabel(media) }));
 
 export function Posts() {
   return (
     <Section id="posts">
-      {POSTS.length > 0 ? (
-        <ul>
-          {POSTS.map((p) => (
-            <li key={p.slug}>
-              <Link href={`/posts/${p.slug}`} className="row post-row tap">
-                <span className="row-body">
-                  <time dateTime={p.date} className="small">{formatDate(p.date)}</time>
-                  <span className="row-title">{p.title}</span>
-                  <span className="row-sub">{p.summary}</span>
-                </span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <Slot className="slot-alone">
-          <p className="entry-title"><Value>[First post]</Value></p>
-          <p>No posts yet. Until the first one, the <a href="#projects" className="link">projects</a> show what I am working on.</p>
-        </Slot>
-      )}
+      <PostGallery posts={CARDS} />
     </Section>
   );
 }

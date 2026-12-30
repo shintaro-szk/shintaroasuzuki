@@ -13,16 +13,16 @@ type LightboxProps = {
   label: string;
   // Shown above the caption when the page behind the viewer does not say what the pictures belong to.
   title?: string;
-  // Stories are tall and belong on one screen. Their words are already in the picture, so the caption is only read out.
-  isStory?: boolean;
+  // For stories and the photos of a post: the file itself, all of it on one screen. The caption is only read out.
+  isWhole?: boolean;
   // The open shot, or null when the viewer is closed.
   index: number | null;
   onIndex: (index: number) => void;
   onClose: () => void;
 };
 
-// Shows a picture uncropped. Wide shots and stories fit the window; tall screenshots keep a readable width and scroll.
-export function Lightbox({ shots, label, title, isStory = false, index, onIndex, onClose }: LightboxProps) {
+// Shows a picture uncropped. Wide shots, photos and stories fit the window; tall screenshots keep a readable width and scroll.
+export function Lightbox({ shots, label, title, isWhole = false, index, onIndex, onClose }: LightboxProps) {
   const dialog = useRef<HTMLDialogElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const touch = useRef<{ x: number; y: number } | null>(null);
@@ -49,15 +49,15 @@ export function Lightbox({ shots, label, title, isStory = false, index, onIndex,
     stage.current?.scrollTo(0, 0);
   }, [index]);
 
-  // The stories around the open one load ahead, so the next step shows a picture at once.
+  // The pictures around the open one load ahead, so the next step shows a picture at once.
   useEffect(() => {
-    if (!isStory || index === null) return;
+    if (!isWhole || index === null) return;
     ahead.current = [shots[index + 1], shots[index - 1], shots[index + 2]].filter(Boolean).map(({ src }) => {
       const image = new window.Image();
       image.src = src;
       return image;
     });
-  }, [isStory, index, shots]);
+  }, [isWhole, index, shots]);
 
   const go = (step: number) => {
     if (index === null) return;
@@ -113,12 +113,12 @@ export function Lightbox({ shots, label, title, isStory = false, index, onIndex,
               height={shot.height}
               sizes="100vw"
               loading="eager"
-              unoptimized={isStory}
-              className={!isStory && shot.height > shot.width ? "is-tall" : undefined}
+              unoptimized={isWhole}
+              className={!isWhole && shot.height > shot.width ? "is-tall" : undefined}
               style={{ "--shot-w": `${shot.width}px`, "--shot-ratio": shot.width / shot.height } as React.CSSProperties}
             />
           </div>
-          <div className={isStory ? "unseen" : "viewer-foot"}>
+          <div className={isWhole ? "unseen" : "viewer-foot"}>
             {title && <p className="viewer-title">{title}</p>}
             <p aria-live="polite">{shot.alt}</p>
           </div>

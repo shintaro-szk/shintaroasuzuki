@@ -1,20 +1,20 @@
 import { Icons } from "@/components/icons";
-import { ProjectLink } from "@/components/project-sheet";
+import { SheetLink } from "@/components/sheet";
 
-type Stop = { slug: string; title: string };
+type Stop = { href: string; title: string };
 
-// The two projects next to this one.
-export function Pager({ previous, next }: { previous: Stop; next: Stop }) {
+// The two projects or posts next to this one.
+export function Pager({ label, previous, next }: { label: string; previous: Stop; next: Stop }) {
   return (
-    <nav className="pager" aria-label="More projects">
-      <ProjectLink href={`/projects/${previous.slug}`} className="tap">
+    <nav className="pager" aria-label={label}>
+      <SheetLink href={previous.href} className="tap">
         <Icons.left />
         <span className="pager-text"><span className="small">Previous</span><span className="pager-title">{previous.title}</span></span>
-      </ProjectLink>
-      <ProjectLink href={`/projects/${next.slug}`} className="tap">
+      </SheetLink>
+      <SheetLink href={next.href} className="tap">
         <span className="pager-text"><span className="small">Next</span><span className="pager-title">{next.title}</span></span>
         <Icons.right />
-      </ProjectLink>
+      </SheetLink>
     </nav>
   );
 }

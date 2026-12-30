@@ -2,15 +2,12 @@
 
 import Image from "next/image";
 import { useState } from "react";
+import { Blank } from "@/components/blank";
 import { Gallery } from "@/components/gallery";
 import { Icons } from "@/components/icons";
 import { Lightbox } from "@/components/lightbox";
 import type { CommunityEvent } from "@/lib/data";
-
-const plural = (n: number) => `${n} ${n === 1 ? "photo" : "photos"}`;
-
-// The two squares of the banner stand somewhere else on every empty tile.
-const squares = (i: number) => ({ "--x": 2 + ((i * 3) % 7), "--y": 2 + ((i * 3) % 4) }) as React.CSSProperties;
+import { photoCount } from "@/lib/media";
 
 // The picture and the name of one event. "CodeKada: The Online Hackathon" goes on two lines, split after the colon.
 function Tile({ event, at, isNear }: { event: CommunityEvent; at: number; isNear: boolean }) {
@@ -22,12 +19,9 @@ function Tile({ event, at, isNear }: { event: CommunityEvent; at: number; isNear
         {cover ? (
           <Image src={cover.src} alt="" width={cover.width} height={cover.height} sizes="(max-width: 700px) 50vw, 340px" loading={isNear ? "eager" : "lazy"} />
         ) : (
-          <span className="blank grid-lines corners" style={squares(at)}>
-            <span className="square square-solid" />
-            <span className="square square-open" />
-          </span>
+          <Blank at={at} />
         )}
-        {cover && <span className="shot-cue"><Icons.expand />{plural(event.photos.length)}</span>}
+        {cover && <span className="shot-cue"><Icons.expand />{photoCount(event.photos.length)}</span>}
       </span>
       <span className="event-name">{name}</span>
       {more && <span className="event-more"> {more}</span>}
@@ -46,7 +40,7 @@ export function EventGallery({ events }: { events: CommunityEvent[] }) {
         {(event, i, isNear) => (
           <li key={event.title}>
             {event.photos.length > 0 ? (
-              <button type="button" className="event" aria-label={`${event.title}, ${plural(event.photos.length)}`} onClick={() => setViewing({ event: i, photo: 0 })}><Tile event={event} at={i} isNear={isNear} /></button>
+              <button type="button" className="event" aria-label={`${event.title}, ${photoCount(event.photos.length)}`} onClick={() => setViewing({ event: i, photo: 0 })}><Tile event={event} at={i} isNear={isNear} /></button>
             ) : (
               <div className="event"><Tile event={event} at={i} isNear={isNear} /></div>
             )}

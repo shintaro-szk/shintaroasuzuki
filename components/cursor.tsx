@@ -16,7 +16,7 @@ const SCROLL_REST_MS = 90; // The outline lets go while the page scrolls and loo
 
 const ALLOWED = "(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) and (forced-colors: none)";
 const CONTROLS = "a[href], button:not(:disabled)";
-const RED = ".connect, .btn-main, .tile, .square-solid, .panel-bar, .main-bar, [aria-current] .nav-icon";
+const RED = ".connect, .btn-main, .tile, .square-solid, .clip-mark, .panel-bar, .main-bar, [aria-current] .nav-icon";
 const RED_CONTROLS = ".connect, .nav-link[aria-current]"; // The outline lies on top of these, not around them.
 const NEAR = 5; // Space around a line of text that still counts as text, so the caret does not flicker between lines.
 const SIDES = ["x", "y", "w", "h"] as const;
@@ -76,7 +76,7 @@ function startCursor(layer: HTMLElement) {
       const r = rects.find((c) => at.x >= c.left && at.x <= c.right && at.y >= c.top && at.y <= c.bottom) ?? rects[0];
       if (r) {
         const gap = (control.closest(".panel, .topbar, .carousel") ? -1 : GAP) - squeeze;
-        // The outline stays inside the window, and inside an open project.
+        // The outline stays inside the window, and inside an open sheet.
         const sheet = control.closest(".sheet-body")?.getBoundingClientRect();
         const top = Math.max(0, sheet?.top ?? 0);
         const bottom = Math.min(window.innerHeight, sheet?.bottom ?? Infinity);
@@ -148,8 +148,8 @@ function startCursor(layer: HTMLElement) {
   };
 
   const onMove = (e: PointerEvent) => {
-    // A finger or pen has no cursor, and the system arrow returns over the scrollbar.
-    if (e.pointerType !== "mouse" || e.clientX >= root.clientWidth) return hide();
+    // A finger or pen has no cursor. The system arrow returns over the scrollbar and over a video, which hides it while it plays full screen.
+    if (e.pointerType !== "mouse" || e.clientX >= root.clientWidth || e.target instanceof HTMLVideoElement) return hide();
     at.x = e.clientX;
     at.y = e.clientY;
     dot.style.transform = `translate(${at.x}px, ${at.y}px)`;

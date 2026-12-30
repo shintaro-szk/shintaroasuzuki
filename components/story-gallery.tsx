@@ -30,7 +30,7 @@ export function StoryGallery({ stories }: { stories: Shot[] }) {
           </li>
         )}
       </Gallery>
-      <Lightbox shots={stories} label="Highlights (Stories)" isStory index={viewing} onIndex={setViewing} onClose={onClose} />
+      <Lightbox shots={stories} label="Highlights (Stories)" isWhole index={viewing} onIndex={setViewing} onClose={onClose} />
     </>
   );
 }

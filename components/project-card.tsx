@@ -1,20 +1,18 @@
 import Image from "next/image";
-import { ProjectLink } from "@/components/project-sheet";
+import { Blank } from "@/components/blank";
+import { SheetLink } from "@/components/sheet";
 import { STATUS_LABEL, type Project } from "@/lib/data";
 
 // The first card spans the full column.
 export function ProjectCard({ project, wide }: { project: Project; wide: boolean }) {
   const cover = project.shots[0];
   return (
-    <ProjectLink href={`/projects/${project.slug}`} className="card tap">
+    <SheetLink href={`/projects/${project.slug}`} className="card tap">
       <div className="card-media">
         {cover ? (
           <Image src={cover.src} alt="" width={cover.width} height={cover.height} loading="eager" fetchPriority="low" sizes={wide ? "(max-width: 900px) 100vw, 1040px" : "(max-width: 700px) 100vw, 510px"} />
         ) : (
-          <div className="blank grid-lines corners">
-            <div className="square square-solid" />
-            <div className="square square-open" />
-          </div>
+          <Blank />
         )}
       </div>
       <div className="card-body">
@@ -27,6 +25,6 @@ export function ProjectCard({ project, wide }: { project: Project; wide: boolean
           {project.status && <span className="status">{STATUS_LABEL[project.status]}</span>}
         </div>
       </div>
-    </ProjectLink>
+    </SheetLink>
   );
 }

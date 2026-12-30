@@ -17,7 +17,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return { title: project?.title, description: project?.summary };
 }
 
-// For direct links. On the one page a project opens in a sheet instead (see components/project-sheet.tsx).
+// For direct links. On the one page a project opens in a sheet instead (see components/sheet.tsx).
 export default async function ProjectPage({ params }: Props) {
   const project = getProject((await params).slug);
   if (!project) notFound();

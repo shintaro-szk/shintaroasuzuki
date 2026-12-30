@@ -10,7 +10,10 @@ export function ProjectDetail({ project, inSheet = false }: { project: Project; 
   const Title = inSheet ? "h2" : "h1";
   const Part = inSheet ? "h3" : "h2";
   const at = PROJECTS.indexOf(project);
-  const neighbor = (step: number) => PROJECTS[(at + step + PROJECTS.length) % PROJECTS.length];
+  const neighbor = (step: number) => {
+    const { slug, title } = PROJECTS[(at + step + PROJECTS.length) % PROJECTS.length];
+    return { href: `/projects/${slug}`, title };
+  };
 
   return (
     <article className="stack gap-2xl">
@@ -60,7 +63,7 @@ export function ProjectDetail({ project, inSheet = false }: { project: Project; 
         )}
       </div>
 
-      <Pager previous={neighbor(-1)} next={neighbor(1)} />
+      <Pager label="More projects" previous={neighbor(-1)} next={neighbor(1)} />
     </article>
   );
 }

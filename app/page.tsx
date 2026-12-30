@@ -1,6 +1,6 @@
 import { Page } from "@/components/page";
+import { PostDetail } from "@/components/post-detail";
 import { ProjectDetail } from "@/components/project-detail";
-import { ProjectSheet } from "@/components/project-sheet";
 import { About } from "@/components/sections/about";
 import { Education } from "@/components/sections/education";
 import { Events } from "@/components/sections/events";
@@ -12,14 +12,18 @@ import { Licenses } from "@/components/sections/licenses";
 import { Links } from "@/components/sections/links";
 import { Posts } from "@/components/sections/posts";
 import { Projects } from "@/components/sections/projects";
-import { PROJECTS } from "@/lib/data";
+import { SheetHost } from "@/components/sheet";
+import { POSTS, PROJECTS } from "@/lib/data";
 
-const SHEETS = PROJECTS.map((p) => ({ slug: p.slug, title: p.title, content: <ProjectDetail project={p} inSheet /> }));
+const SHEETS = [
+  ...PROJECTS.map((p) => ({ href: `/projects/${p.slug}`, title: p.title, content: <ProjectDetail project={p} inSheet /> })),
+  ...POSTS.map((p) => ({ href: `/posts/${p.slug}`, title: p.title, content: <PostDetail post={p} inSheet /> })),
+];
 
 // The whole site. The order is the order of the menu (see SECTIONS in lib/data.ts).
 export default function OnePage() {
   return (
-    <ProjectSheet sheets={SHEETS}>
+    <SheetHost sheets={SHEETS}>
       <Page>
         <Home />
         <About />
@@ -33,6 +37,6 @@ export default function OnePage() {
         <Education />
         <Links />
       </Page>
-    </ProjectSheet>
+    </SheetHost>
   );
 }
