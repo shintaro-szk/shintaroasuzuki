@@ -1,9 +1,9 @@
 "use client";
 
-import Image from "next/image";
 import { useState } from "react";
 import { Blank } from "@/components/blank";
-import { Gallery } from "@/components/gallery";
+import { Cover } from "@/components/cover";
+import { Gallery, useOrder } from "@/components/gallery";
 import { Icons } from "@/components/icons";
 import { Lightbox } from "@/components/lightbox";
 import type { CommunityEvent } from "@/lib/data";
@@ -17,7 +17,7 @@ function Tile({ event, at, isNear }: { event: CommunityEvent; at: number; isNear
     <>
       <span className="event-media">
         {cover ? (
-          <Image src={cover.src} alt="" width={cover.width} height={cover.height} sizes="(max-width: 700px) 50vw, 340px" loading={isNear ? "eager" : "lazy"} />
+          <Cover shot={cover} sizes="(max-width: 700px) 50vw, 340px" isNear={isNear} />
         ) : (
           <Blank at={at} />
         )}
@@ -31,12 +31,13 @@ function Tile({ event, at, isNear }: { event: CommunityEvent; at: number; isNear
 
 // All events in two rows. The photos of an event open in the viewer.
 export function EventGallery({ events }: { events: CommunityEvent[] }) {
+  const order = useOrder(events);
   const [viewing, setViewing] = useState<{ event: number; photo: number } | null>(null);
-  const open = viewing && events[viewing.event];
+  const open = viewing && order.items[viewing.event];
 
   return (
     <>
-      <Gallery items={events} className="events" per={6} name="events">
+      <Gallery order={order} className="events" per={6} name="events">
         {(event, i, isNear) => (
           <li key={event.title}>
             {event.photos.length > 0 ? (

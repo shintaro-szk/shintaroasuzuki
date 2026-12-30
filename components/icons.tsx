@@ -34,6 +34,7 @@ export const Icons = {
   down: () => <Glyph><path d="M9 3v12M4.5 10.5L9 15l4.5-4.5" /></Glyph>,
   up: () => <Glyph><path d="M4 15h7V3.5M7 7.5l4-4 4 4" /></Glyph>,
   out: () => <Glyph><path d="M5 13l8-8M6.5 5H13v6.5" /></Glyph>,
+  order: () => <Glyph><path d="M5.5 3v12M2.5 12l3 3 3-3M12.5 15V3M9.5 6l3-3 3 3" /></Glyph>,
   menu: () => <Glyph><path d="M2.5 5h13M2.5 9h13M2.5 13h13" /></Glyph>,
   close: () => <Glyph><path d="M4 4l10 10M14 4L4 14" /></Glyph>,
   sun: () => <Glyph><path d="M6 6h6v6H6zM9 1.5v1.2M9 15.3v1.2M1.5 9h1.2M15.3 9h1.2M3.7 3.7l.8.8M13.5 13.5l.8.8M14.3 3.7l-.8.8M4.5 13.5l-.8.8" /></Glyph>,

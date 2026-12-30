@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname, useSelectedLayoutSegment } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Circuit } from "@/components/circuit";
 import { ConnectLabel } from "@/components/connect";
 import { Dock } from "@/components/dock";
@@ -11,46 +11,120 @@ import { Logo } from "@/components/logo";
 import { SectionLink } from "@/components/section-link";
 import { ThemeToggle } from "@/components/theme";
 import { Topbar } from "@/components/topbar";
-import { LINKS_SECTION, LOCATION, NAME, SECTIONS, TIMEZONE } from "@/lib/data";
+import { LINKS_SECTION, LOCATION, NAME, PLACES, SECTIONS, TIMEZONE } from "@/lib/site";
 
 const HOME = "home";
+const ONE_PAGE = "(one)"; // The folder of the page with all sections, in app/
 const REST_MS = 500; // A pause this long means the glide is over. A busy computer can pause for a moment on the way.
+const NOTE_MS = 150; // The address waits until the page has been still for this long. A new address costs the browser a frame or two, which shows while scrolling.
 
-// Which section the visitor is in: the one that crosses a line a third down the window.
-function useActiveSection(isHome: boolean) {
-  const [active, setActive] = useState(HOME);
+const placeIn = (path: string | null) => PLACES.find((id) => path === `/${id}`);
+
+// The section that a click leads to. Clicks for a new tab or window belong to the browser.
+function placeOf(e: MouseEvent) {
+  if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return undefined;
+  const href = (e.target as Element).closest("a")?.getAttribute("href") ?? null;
+  return href === "#top" ? HOME : placeIn(href);
+}
+
+function moveTo(id: string, behavior: ScrollBehavior = "auto") {
+  const section = document.getElementById(id);
+  if (id === HOME) window.scrollTo({ top: 0, behavior });
+  else section?.scrollIntoView({ behavior });
+  // The keyboard and screen readers go on from there.
+  section?.focus({ preventScroll: true });
+}
+
+// Which section the visitor is in: the one that crosses a line a third down the window. The address follows it.
+// A click on a link makes a new step in the history. Scrolling does not, or the back button would run through every section on the way.
+function useActiveSection(isHome: boolean, pathname: string) {
+  const [active, setActive] = useState(placeIn(pathname) ?? HOME);
+  const [wasHome, setWasHome] = useState(isHome);
+  const isArriving = useRef(false);
+
+  if (wasHome !== isHome) {
+    setWasHome(isHome);
+    setActive(placeIn(pathname) ?? HOME);
+  }
+
+  // From the page of a post or a project to a section. Going back is different: then the browser returns to the old spot.
+  useLayoutEffect(() => {
+    if (isHome && isArriving.current) moveTo(placeIn(pathname) ?? HOME, "instant");
+    isArriving.current = false;
+  }, [isHome, pathname]);
+
+  useEffect(() => {
+    if (isHome) return;
+    const onClick = (e: MouseEvent) => {
+      if ((e.target as Element).closest('a[href="#top"]')) {
+        e.preventDefault();
+        moveTo(HOME);
+      } else if (placeOf(e)) isArriving.current = true;
+    };
+    // Before the click reaches the link itself.
+    document.addEventListener("click", onClick, true);
+    return () => document.removeEventListener("click", onClick, true);
+  }, [isHome]);
 
   useEffect(() => {
     if (!isHome) return;
     // While the page glides to a chosen section, the sections it passes do not count.
     let gliding = false;
     let goal = HOME;
-    let passing = HOME;
+    let passing = placeIn(window.location.pathname) ?? HOME;
     let movedAt = 0;
     let rest: ReturnType<typeof setTimeout>;
+    let later: ReturnType<typeof setTimeout>;
     const waitForRest = () => {
       clearTimeout(rest);
       rest = setTimeout(() => (gliding = false), REST_MS);
     };
-    const onClick = (e: MouseEvent) => {
-      const href = (e.target as Element).closest('a[href^="#"]')?.getAttribute("href");
-      if (!href || e.defaultPrevented) return;
+    const headFor = (id: string) => {
       gliding = true;
-      goal = href === "#top" ? HOME : href.slice(1);
-      setActive(goal);
+      goal = id;
+      setActive(id);
       waitForRest();
+    };
+    const note = () => {
+      const { pathname: path } = window.location;
+      // An open project or post has the address to itself.
+      const isOurs = path === "/" || placeIn(path) !== undefined;
+      if (isOurs && !gliding && path !== `/${passing}`) window.history.replaceState(null, "", `/${passing}`);
+    };
+    const noteAtRest = () => {
+      clearTimeout(later);
+      later = setTimeout(note, NOTE_MS);
+    };
+    const pass = () => {
+      setActive(passing);
+      noteAtRest();
+    };
+    const onClick = (e: MouseEvent) => {
+      const id = placeOf(e);
+      if (!id) return;
+      e.preventDefault();
+      headFor(id);
+      if (placeIn(window.location.pathname) !== id) window.history.pushState(null, "", `/${id}`);
+      moveTo(id);
+    };
+    // Back and forward: the browser moves the page to where it was.
+    const onStep = () => {
+      const id = placeIn(window.location.pathname);
+      if (id) headFor(id);
     };
     const onScroll = () => {
       movedAt = performance.now();
       if (gliding) waitForRest();
+      noteAtRest();
     };
     // Scrolling by hand takes over from the glide. A press on a link does not: its click comes next.
     const onHand = (e: Event) => {
       if (!gliding || (e.type === "pointerdown" && (e.target as Element).closest("a"))) return;
       gliding = false;
       clearTimeout(rest);
-      if (performance.now() - movedAt < REST_MS / 4) setActive(passing);
+      if (performance.now() - movedAt < REST_MS / 4) pass();
     };
+    headFor(passing);
 
     let watcher: IntersectionObserver | undefined;
     const watch = () => {
@@ -63,7 +137,7 @@ function useActiveSection(isHome: boolean) {
           if (!inside) return;
           passing = inside.target.id;
           if (passing === goal) gliding = false;
-          if (!gliding) setActive(passing);
+          if (!gliding) pass();
         },
         { rootMargin: `-${line}px 0px -${height - line - 1}px 0px` },
       );
@@ -71,15 +145,18 @@ function useActiveSection(isHome: boolean) {
     };
     watch();
 
-    document.addEventListener("click", onClick);
+    document.addEventListener("click", onClick, true);
+    window.addEventListener("popstate", onStep);
     window.addEventListener("scroll", onScroll, { passive: true });
     const hands = ["wheel", "touchmove", "pointerdown", "keydown"] as const;
     hands.forEach((name) => window.addEventListener(name, onHand, { passive: true }));
     window.addEventListener("resize", watch);
     return () => {
       clearTimeout(rest);
+      clearTimeout(later);
       watcher?.disconnect();
-      document.removeEventListener("click", onClick);
+      document.removeEventListener("click", onClick, true);
+      window.removeEventListener("popstate", onStep);
       window.removeEventListener("scroll", onScroll);
       hands.forEach((name) => window.removeEventListener(name, onHand));
       window.removeEventListener("resize", watch);
@@ -89,29 +166,12 @@ function useActiveSection(isHome: boolean) {
   return isHome ? active : null;
 }
 
-// Links within the page are plain # links: the browser glides there, moves the keyboard position and fills the history.
-// Next.js keeps its own notes in each history entry, so an entry made by the browser gets a copy of them. Without it, going back would not work.
-function useHashHistory(pathname: string) {
-  const notes = useRef<unknown>(null);
-  useEffect(() => {
-    if (window.history.state) notes.current = window.history.state;
-    const onHash = () => {
-      if (window.history.state) notes.current = window.history.state;
-      else window.history.replaceState(notes.current, "");
-    };
-    window.addEventListener("hashchange", onHash);
-    return () => window.removeEventListener("hashchange", onHash);
-  }, [pathname]);
-}
-
 export function Shell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  // The address changes when a project opens on top of the page. The segment does not.
-  const isHome = useSelectedLayoutSegment() === null;
-  const active = useActiveSection(isHome);
-  useHashHistory(pathname);
+  // The address changes with every section, and when a project opens on top of the page. The segment does not.
+  const isHome = useSelectedLayoutSegment() === ONE_PAGE;
+  const active = useActiveSection(isHome, pathname);
   const [open, setOpen] = useState(false);
-  const [lastPath, setLastPath] = useState(pathname);
   const menuButton = useRef<HTMLButtonElement>(null);
   const panel = useRef<HTMLElement>(null);
   // A project's own page belongs to Projects.
@@ -123,11 +183,12 @@ export function Shell({ children }: { children: React.ReactNode }) {
   const square = { "--row": row, "--pair-col": (row - 1) % 2, "--pair-row": Math.floor((row - 1) / 2) } as React.CSSProperties;
   const place = [...SECTIONS, LINKS_SECTION].find((s) => s.id === current)?.label ?? NAME;
 
-  // Any page change closes the menu, whichever link was used.
-  if (lastPath !== pathname) {
-    setLastPath(pathname);
-    setOpen(false);
-  }
+  // Its links close the menu, and so do the back and forward buttons.
+  useEffect(() => {
+    const onStep = () => setOpen(false);
+    window.addEventListener("popstate", onStep);
+    return () => window.removeEventListener("popstate", onStep);
+  }, []);
 
   // The opening belongs to the first view of the page. Without this it would play again on every return.
   useEffect(() => {
@@ -165,17 +226,23 @@ export function Shell({ children }: { children: React.ReactNode }) {
     };
   }, [open]);
 
+  // Without the browser's own jump, which would leave "#content" in the address.
+  const skip = (e: React.MouseEvent) => {
+    e.preventDefault();
+    document.getElementById("content")?.focus();
+  };
+
   const link = { isHome, onClick: () => setOpen(false) };
 
   return (
     <div className="shell">
-      <a href="#content" className="skip-link">Skip to content</a>
+      <a href="#content" className="skip-link" onClick={skip}>Skip to content</a>
 
       <aside ref={panel} id="panel" className={`panel${open ? " is-open" : ""}`} aria-label="Site menu" tabIndex={-1}>
         <div className="panel-scroll">
           <div className="panel-grid grid-lines">
             <div className={`walker${row === 0 || row === last ? " is-in" : ""}`} style={square} aria-hidden="true" />
-            <SectionLink {...link} id="top" active={active === HOME} className="home-link panel-id"><Logo />{NAME}</SectionLink>
+            <SectionLink {...link} id={HOME} active={active === HOME} className="home-link panel-id"><Logo />{NAME}</SectionLink>
             <nav aria-label="Main">
               <ul>
                 {SECTIONS.map(({ id, icon, label }) => {
@@ -216,7 +283,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
         <div className="main-bar" />
       </div>
 
-      <Dock isHome={isHome} current={current === HOME ? "top" : current} open={open} menuButton={menuButton} onMenu={() => (open ? close() : setOpen(true))} onNavigate={() => setOpen(false)} />
+      <Dock isHome={isHome} current={current} open={open} menuButton={menuButton} onMenu={() => (open ? close() : setOpen(true))} onNavigate={() => setOpen(false)} />
     </div>
   );
 }

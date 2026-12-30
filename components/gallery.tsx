@@ -1,8 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { Icons } from "@/components/icons";
 import { isStill } from "@/lib/motion";
+
+const FADE_MS = 200;
 
 // Reads the row as it stands: how many items are on a page (--per in globals.css), where each page starts, and which one is in view.
 function measure(el: HTMLElement) {
@@ -16,8 +19,16 @@ function measure(el: HTMLElement) {
   return { per, starts, page };
 }
 
+// The items of a row, in the order the visitor wants. lib/data.ts has the newest first, and so does every visit.
+// The owner of the row holds it, because the viewer in front of the row has to leaf through the same order.
+export function useOrder<T>(newestFirst: T[]) {
+  const [isOldestFirst, setIsOldestFirst] = useState(false);
+  const items = useMemo(() => (isOldestFirst ? [...newestFirst].reverse() : newestFirst), [newestFirst, isOldestFirst]);
+  return { items, isOldestFirst, setIsOldestFirst };
+}
+
 type GalleryProps<T> = {
-  items: T[];
+  order: ReturnType<typeof useOrder<T>>;
   // Its class in globals.css decides the layout. On wide screens a page holds `per` items.
   className: string;
   per: number;
@@ -30,7 +41,7 @@ type GalleryProps<T> = {
 };
 
 // A row that runs on sideways, one full page at a time.
-export function Gallery<T>({ items, className, per, name, showing = null, children }: GalleryProps<T>) {
+export function Gallery<T>({ order: { items, isOldestFirst, setIsOldestFirst }, className, per, name, showing = null, children }: GalleryProps<T>) {
   const track = useRef<HTMLUListElement>(null);
   const [place, setPlace] = useState({ page: 0, per, pages: Math.ceil(items.length / per) });
   const [isSeen, setIsSeen] = useState(false);
@@ -53,7 +64,7 @@ export function Gallery<T>({ items, className, per, name, showing = null, childr
       if (!entry.isIntersecting) return;
       setIsSeen(true);
       sight.disconnect();
-    }, { rootMargin: "50% 0px" });
+    }, { rootMargin: "75% 0px" });
     sight.observe(el);
     return () => {
       sizes.disconnect();
@@ -84,6 +95,29 @@ export function Gallery<T>({ items, className, per, name, showing = null, childr
     goal.current = null;
   };
 
+  // What the button says. The row itself follows once it is out of sight.
+  const [wantsOldest, setWantsOldest] = useState(isOldestFirst);
+  const wish = useRef(isOldestFirst);
+  const fading = useRef(false);
+  const turnAround = async () => {
+    const el = track.current;
+    if (!el) return;
+    wish.current = !wish.current;
+    setWantsOldest(wish.current);
+    // A second click during the fade only changes the wish.
+    if (fading.current) return;
+    fading.current = true;
+    const duration = isStill() ? 0 : FADE_MS;
+    const out = el.animate({ opacity: 0 }, { duration, easing: "ease-in-out", fill: "forwards" });
+    await out.finished;
+    flushSync(() => setIsOldestFirst(wish.current));
+    goal.current = null;
+    el.scrollTo({ left: 0, behavior: "instant" });
+    el.animate([{ opacity: 0 }, {}], { duration: duration * 1.5, easing: "ease-in-out" });
+    out.cancel();
+    fading.current = false;
+  };
+
   // The keyboard brings the page of the reached item into full view.
   const onFocus = (e: React.FocusEvent<HTMLUListElement>) => {
     const item = e.target.closest("li");
@@ -96,11 +130,12 @@ export function Gallery<T>({ items, className, per, name, showing = null, childr
         {items.map((item, i) => children(item, i, isSeen && i < (place.page + 2) * place.per))}
       </ul>
       <div className="carousel-foot">
-        <p className="carousel-caption">{items.length} so far, newest first</p>
+        <p className="carousel-caption">{items.length} so far</p>
+        <button type="button" className={`order-btn tap${wantsOldest ? " is-turned" : ""}`} onClick={turnAround} title="Change the order"><Icons.order />{wantsOldest ? "Oldest" : "Newest"} first</button>
         <span className="carousel-count mono" aria-live="polite">{place.page + 1} / {place.pages}</span>
         <div className="step-btns">
-          <button type="button" className="step-btn tap" onClick={() => step(-1)} disabled={place.page === 0} aria-label={`Newer ${name}`}><Icons.left /></button>
-          <button type="button" className="step-btn tap" onClick={() => step(1)} disabled={place.page === place.pages - 1} aria-label={`Older ${name}`}><Icons.right /></button>
+          <button type="button" className="step-btn tap" onClick={() => step(-1)} disabled={place.page === 0} aria-label={`${isOldestFirst ? "Older" : "Newer"} ${name}`}><Icons.left /></button>
+          <button type="button" className="step-btn tap" onClick={() => step(1)} disabled={place.page === place.pages - 1} aria-label={`${isOldestFirst ? "Newer" : "Older"} ${name}`}><Icons.right /></button>
         </div>
       </div>
     </div>

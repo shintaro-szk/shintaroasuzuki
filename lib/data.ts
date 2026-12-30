@@ -1,13 +1,8 @@
-// All text and links on the site live here.
+import { album, shot } from "@/lib/album";
+import { GITHUB_URL, HANDLE, type IconName } from "@/lib/site";
+
+// All text and links on the site live here, except the name and the menu (see lib/site.ts).
 // A value in [square brackets] is a blank that Shintaro still has to fill in.
-
-export const NAME = "Shintaro A. Suzuki";
-export const HANDLE = "shintaro-szk";
-export const TAGLINE = "AI | Cloud | Tech Community Leader";
-export const LOCATION = "Cavite, Philippines";
-export const TIMEZONE = "GMT+8";
-
-export const GITHUB_URL = `https://github.com/${HANDLE}`;
 
 // The two lines of the LinkedIn banner. The second line is vermilion.
 export const HEADLINE = {
@@ -34,35 +29,6 @@ export const FACTS = [
   { value: "CTO", label: "AWS Student Builder Group - Celestia" },
 ];
 
-export type IconName =
-  | "about" | "posts" | "events" | "hackathons" | "highlights"
-  | "projects" | "licenses" | "experience" | "education"
-  | "links" | "linktree" | "linkedin" | "github" | "facebook" | "instagram";
-
-export type Section = { id: string; label: string; icon: IconName; intro: string };
-
-// The menu, in order. The page shows its sections in the same order.
-export const SECTIONS: Section[] = [
-  { id: "about", label: "About", icon: "about", intro: "Who I am, and what I am working on." },
-  { id: "posts", label: "Posts", icon: "posts", intro: "Notes on what I am building and learning." },
-  { id: "events", label: "Events & Community", icon: "events", intro: "Conferences, workshops and meetups I took part in." },
-  { id: "hackathons", label: "Hackathons", icon: "hackathons", intro: "What I built against the clock, and how it went." },
-  { id: "highlights", label: "Highlights (Stories)", icon: "highlights", intro: "A compilation of my past stories." },
-  { id: "projects", label: "Projects", icon: "projects", intro: "What I have built so far, and the course work I keep in public." },
-  { id: "licenses", label: "Licenses & Certifications", icon: "licenses", intro: "Certificates and test results." },
-  { id: "experience", label: "Experience & Organizations", icon: "experience", intro: "The teams I work with, and the groups I belong to." },
-  { id: "education", label: "Education", icon: "education", intro: "Where I study, and what came out of it." },
-];
-
-// The last section. The contact button leads here, so it is not in the menu list.
-export const LINKS_SECTION: Section = { id: "links", label: "Let's connect", icon: "links", intro: "Pick the place you like best. Each one opens in a new tab." };
-
-export function getSection(id: string) {
-  const section = [...SECTIONS, LINKS_SECTION].find((s) => s.id === id);
-  if (!section) throw new Error(`No section called ${id}`);
-  return section;
-}
-
 export type ProjectStatus = "archived" | "in-progress";
 
 // A picture, or a video with the address of its file in `video`. Then `src` is its still picture.
@@ -88,19 +54,9 @@ export const STATUS_LABEL: Record<ProjectStatus, string> = {
   "in-progress": "In progress",
 };
 
-const techLibShot = (file: string, alt: string): Shot => ({
-  src: `/projects/tech-lib/${file}.png`,
-  alt,
-  width: 1280,
-  height: 720,
-});
+const techLibShot = (file: string, alt: string) => shot(`/projects/tech-lib/${file}.png`, alt);
 
-const deadlockShot = (file: string, alt: string, width: number, height: number): Shot => ({
-  src: `/projects/deadlock-simulator/${file}.png`,
-  alt,
-  width,
-  height,
-});
+const deadlockShot = (file: string, alt: string) => shot(`/projects/deadlock-simulator/${file}.png`, alt);
 
 export const PROJECTS: Project[] = [
   {
@@ -143,10 +99,10 @@ export const PROJECTS: Project[] = [
     credit: "Personal project",
     repo: "https://github.com/shintaro-szk/deadlock-simulator",
     shots: [
-      deadlockShot("overview", "Chapter 1: three processes in a circular wait on the allocation graph", 1440, 900),
-      deadlockShot("avoidance", "Chapter 5: the Banker's Algorithm denies an unsafe request", 1130, 1520),
-      deadlockShot("detection", "Chapter 6: detection finds the cycle in both graphs", 1130, 2130),
-      deadlockShot("recovery", "Chapter 7: choosing which deadlocked process to stop", 1130, 1760),
+      deadlockShot("overview", "Chapter 1: three processes in a circular wait on the allocation graph"),
+      deadlockShot("avoidance", "Chapter 5: the Banker's Algorithm denies an unsafe request"),
+      deadlockShot("detection", "Chapter 6: detection finds the cycle in both graphs"),
+      deadlockShot("recovery", "Chapter 7: choosing which deadlocked process to stop"),
     ],
     overview: [
       "A teaching tool for deadlocks in operating systems. Nine chapters follow the theory, and seven of them have a live simulation that you can step through.",
@@ -350,41 +306,44 @@ export const TEST_SCORES: Entry[] = [
 
 export type CommunityEvent = { title: string; photos: Shot[] };
 
-// Newest first. The files of an event lie in public/events/, and its first photo is the cover.
-// An event without photos shows a piece of the banner.
+// The photos of an event lie in public/events/, in a folder of its own. The first one is the cover.
+// Without a folder, the event shows a piece of the banner.
+const event = (title: string, folder?: string): CommunityEvent => ({ title, photos: folder ? album(`events/${folder}`, title) : [] });
+
+// Newest first
 export const EVENTS: CommunityEvent[] = [
-  { title: "Café Notion Philippines", photos: [] },
-  { title: "AI & Blockchain Talks", photos: [] },
-  { title: "Successors' Bootcamp 2026", photos: [] },
-  { title: "bossROD Community Meetup 2026", photos: [] },
-  { title: "AWS Student Community Day Mega Manila 2026", photos: [] },
-  { title: "AWS Community Day Philippines 2026", photos: [] },
-  { title: "DLSU Hackercup 2026", photos: [] },
-  { title: "eGovHackathon 2026: Collaborative Solutions for a Better Philippines", photos: [] },
-  { title: "Good To Live Podcast Appearance", photos: [] },
-  { title: "Skill Builder Execution Workshop", photos: [] },
-  { title: "Celestial Effervescence: Serverless APIs with Lambda + API Gateway", photos: [] },
-  { title: "ACM TechSprint 2026: Asteria", photos: [] },
-  { title: "Café Cursor Manila", photos: [] },
-  { title: "Cursor Manila: Hack Sprint", photos: [] },
-  { title: "CodeKada: The Online Hackathon", photos: [] },
-  { title: "Celestial Supernova: Website Delivery with CloudFront", photos: [] },
-  { title: "OpenClaw Meetup Manila", photos: [] },
-  { title: "HERmazing Race: Run the World", photos: [] },
-  { title: "Breaking In, Building Forward", photos: [] },
-  { title: "Beyond the Clouds: The Future of Cloud Careers", photos: [] },
-  { title: "Alibaba Cloud Office Visitation", photos: [] },
-  { title: "Developer Camp Manila 2026", photos: [] },
-  { title: "Qwen Meetup Manila #1", photos: [] },
-  { title: "EmpowHER: Sketching Visions, Building Futures", photos: [] },
-  { title: "Kiro Night Workshop", photos: [] },
-  { title: "TaskCraft — Building Your First To-Do App", photos: [] },
-  { title: "Panpan's Treasure Map: Finding The Best Amazon Web Services", photos: [] },
-  { title: "AWS Student Community Day - Southfest", photos: [] },
-  { title: "Celestial AWS Workshop", photos: [] },
-  { title: "Voices of Balance", photos: [] },
-  { title: "AWS Innovation Cup 2025", photos: [] },
-  { title: "Meet Magento PH 2025: Adobe Commerce and Magento Open Source Conference", photos: [] },
+  event("Café Notion Philippines"),
+  event("AI & Blockchain Talks"),
+  event("Successors' Bootcamp 2026"),
+  event("bossROD Community Meetup 2026"),
+  event("AWS Student Community Day Mega Manila 2026"),
+  event("AWS Community Day Philippines 2026"),
+  event("DLSU Hackercup 2026"),
+  event("eGovHackathon 2026: Collaborative Solutions for a Better Philippines"),
+  event("Good To Live Podcast Appearance"),
+  event("Skill Builder Execution Workshop"),
+  event("Celestial Effervescence: Serverless APIs with Lambda + API Gateway"),
+  event("ACM TechSprint 2026: Asteria"),
+  event("Café Cursor Manila"),
+  event("Cursor Manila: Hack Sprint"),
+  event("CodeKada: The Online Hackathon"),
+  event("Celestial Supernova: Website Delivery with CloudFront"),
+  event("OpenClaw Meetup Manila"),
+  event("HERmazing Race: Run the World"),
+  event("Breaking In, Building Forward"),
+  event("Beyond the Clouds: The Future of Cloud Careers"),
+  event("Alibaba Cloud Office Visitation"),
+  event("Developer Camp Manila 2026"),
+  event("Qwen Meetup Manila #1"),
+  event("EmpowHER: Sketching Visions, Building Futures"),
+  event("Kiro Night Workshop"),
+  event("TaskCraft — Building Your First To-Do App"),
+  event("Panpan's Treasure Map: Finding The Best Amazon Web Services"),
+  event("AWS Student Community Day - Southfest"),
+  event("Celestial AWS Workshop"),
+  event("Voices of Balance"),
+  event("AWS Innovation Cup 2025"),
+  event("Meet Magento PH 2025: Adobe Commerce and Magento Open Source Conference"),
 ];
 
 // Newest first
@@ -398,22 +357,22 @@ export const HACKATHONS: Entry[] = [
   "AWS Innovation Cup 2025",
 ].map((title) => ({ title, place: "[Your result]", period: "[date]", note: "[What you built, and with whom]" }));
 
-const story = (file: string, alt: string, width = 1080, height = 1920): Shot => ({ src: `/highlights/${file}`, alt, width, height });
+const story = (file: string, alt: string) => shot(`/highlights/${file}`, alt);
 
 // Newest first, in the order of the numbers. The files lie in public/highlights/, all of them in 9:16.
 // 29, 32, 33 and 36 were videos of one still picture.
 export const HIGHLIGHTS: Shot[] = [
-  story("39.jpg", "My post about Café Notion Philippines: five casual hours of coffee and open tables, with photos of the group.", 1152, 2048),
+  story("39.jpg", "My post about Café Notion Philippines: five casual hours of coffee and open tables, with photos of the group."),
   story("38.jpg", "Photo strip from Student Community Day Mega Manila 2026: a group with props in three poses."),
   story("37.jpg", "My Pro Pass on an AWS Student lanyard, held up during a talk."),
-  story("36.png", "Nice meeting you, Shin: two people with thumbs up in front of a white wall.", 720, 1280),
+  story("36.png", "Nice meeting you, Shin: two people with thumbs up in front of a white wall."),
   story("35.jpg", "With bossrod.tv, and the talk with the slide: Every tool needs a risk tier."),
   story("34.jpg", "With bryl.lim, and the talk: App Development with AWS."),
-  story("33.png", "Banat ulit: my calendar for August and September, with AWS Community Day Philippines and Echelon Philippines.", 720, 1280),
-  story("32.png", "Three episodes of the Good to Live Podcast. Number 44 is mine.", 720, 1280),
+  story("33.png", "Banat ulit: my calendar for August and September, with AWS Community Day Philippines and Echelon Philippines."),
+  story("32.png", "Three episodes of the Good to Live Podcast. Number 44 is mine."),
   story("31.jpg", "July 28-29, DLSU Hackercup 2026 wrap-up: the hall, the team, and the project Tudlo."),
   story("30.jpg", "Andaming mamaw: the kit, the stage and the food at the eGovPH Hackathon 2026."),
-  story("29.png", "Podcast done, solid podcast opportunity: a leather jacket, cushions and a microphone case.", 720, 1280),
+  story("29.png", "Podcast done, solid podcast opportunity: a leather jacket, cushions and a microphone case."),
   story("28.jpg", "June 29, SkillBuilder Execution Workshop: a talk on leading a team, the AWS office, and a street at night."),
   story("27.jpg", "June 28, third workshop done: Celestial Effervescence, on serverless APIs with AWS Lambda and API Gateway."),
   story("26.jpg", "June 27, ACM hackathon wrap-up: finalist with team Fine Tuned."),
@@ -440,8 +399,8 @@ export const HIGHLIGHTS: Shot[] = [
   story("05.jpg", "Yesterday with Sir Jon Bonso: two selfies, one of them with plates of food."),
   story("04.jpg", "Developer Camp Manila 2026: my participant badge, the stage, a coffee, and a speaker on the screen."),
   story("03.jpg", "My name tag with Qwen and Alibaba Cloud stickers, the Nickel Asia Corp. sign, and the banners of the event."),
-  story("02.jpg", "A slide on being the youngest in the room, and the traffic near Arthaland Century Pacific Tower.", 360, 640),
-  story("01.jpg", "EmpowHER at the AWS office: a talk, a poster for Women's Month, and a slide on leadership.", 360, 640),
+  story("02.jpg", "A slide on being the youngest in the room, and the traffic near Arthaland Century Pacific Tower."),
+  story("01.jpg", "EmpowHER at the AWS office: a talk, a poster for Women's Month, and a slide on leadership."),
 ];
 
 // One part of a post, in the order of the text. An address in a text becomes a link, and a line break stays a line break.
@@ -462,13 +421,8 @@ export type Post = {
   project?: string;
 };
 
-// The files of a post lie in public/posts/, in a folder with its number: 01, 02 and so on, in the order of this list.
-// A video has two files with the same number: the video (.mp4) and its still picture (.webp).
-const media = (folder: string, files: [alt: string, width: number, height: number, isVideo?: true][]): Shot[] =>
-  files.map(([alt, width, height, isVideo], i) => {
-    const file = `/posts/${folder}/${String(i + 1).padStart(2, "0")}`;
-    return { src: `${file}.webp`, alt, width, height, video: isVideo && `${file}.mp4` };
-  });
+// The files of a post lie in public/posts/, in a folder with its number: 01, 02 and so on, in the order of these descriptions.
+const media = (folder: string, words: string[]) => album(`posts/${folder}`, words);
 
 // Newest first. The texts are the LinkedIn posts, word for word, without hashtags, @ signs and emojis.
 export const POSTS: Post[] = [
@@ -493,12 +447,12 @@ export const POSTS: Post[] = [
       "When you attend tech meetups, do you get more value from structured talks or casual conversations?",
     ],
     media: media("08", [
-      ["A red Starbucks cup, a card from Notion Philippines and Notion stickers.", 1461, 2048],
-      ["A selfie of two in front of the green wall of the café.", 2048, 1159],
-      ["Five people around a table with red cups.", 2048, 1536],
-      ["A selfie of two, with a peace sign.", 2048, 1159],
-      ["A group selfie of seven, with the Notion stickers.", 2048, 1159],
-      ["Three photos of the park outside, with a tall Christmas tree.", 1440, 1080],
+      "A red Starbucks cup, a card from Notion Philippines and Notion stickers.",
+      "A selfie of two in front of the green wall of the café.",
+      "Five people around a table with red cups.",
+      "A selfie of two, with a peace sign.",
+      "A group selfie of seven, with the Notion stickers.",
+      "Three photos of the park outside, with a tall Christmas tree.",
     ]),
   },
   {
@@ -538,11 +492,11 @@ export const POSTS: Post[] = [
       "To students and teachers: which programming lesson only made sense to you once you used it in a real project?",
     ],
     media: media("07", [
-      ["Tech Library in one minute: the title screen, the desk, the catalog and the shop.", 1920, 1080, true],
-      ["The library desk in the game, with a patron who asks: Do you have a minute?", 1920, 1080],
-      ["Search the catalog: a keyword leads to the shelf and the row of the book.", 1920, 1080],
-      ["Every point is explained: base points, first-try bonuses, speed and the streak.", 1920, 1080],
-      ["Spend coins on upgrades: plants, a golden lamp, posters, rugs and wall themes.", 1920, 1080],
+      "Tech Library in one minute: the title screen, the desk, the catalog and the shop.",
+      "The library desk in the game, with a patron who asks: Do you have a minute?",
+      "Search the catalog: a keyword leads to the shelf and the row of the book.",
+      "Every point is explained: base points, first-try bonuses, speed and the streak.",
+      "Spend coins on upgrades: plants, a golden lamp, posters, rugs and wall themes.",
     ]),
   },
   {
@@ -582,11 +536,11 @@ export const POSTS: Post[] = [
       "To students and developers: which OS concept was hardest for you to understand until you saw it in action?",
     ],
     media: media("06", [
-      ["Deadlock Simulator in half a minute: three processes step into a circular wait.", 1920, 1080, true],
-      ["The first chapter: What a deadlock is, with the graph next to the text.", 2048, 1152],
-      ["The Banker's Algorithm: a request is unsafe and denied for now.", 2048, 1152],
-      ["Each wait has a reason: the Wait-for Graph of three processes.", 2048, 1152],
-      ["A cycle is not always a deadlock: a cycle in amber, where every process can still finish.", 2048, 1152],
+      "Deadlock Simulator in half a minute: three processes step into a circular wait.",
+      "The first chapter: What a deadlock is, with the graph next to the text.",
+      "The Banker's Algorithm: a request is unsafe and denied for now.",
+      "Each wait has a reason: the Wait-for Graph of three processes.",
+      "A cycle is not always a deadlock: a cycle in amber, where every process can still finish.",
     ]),
   },
   {
@@ -616,17 +570,17 @@ export const POSTS: Post[] = [
       "Some of the images used in this post were taken from another post. Credits go to the original post: https://www.facebook.com/share/p/19m5r9rWrP/",
     ],
     media: media("05", [
-      ["The group photo of the meetup, under the chandeliers of the showroom.", 2048, 1536],
-      ["With bossROD, both of us with a name tag.", 1585, 2048],
-      ["A panel of four in front of the meetup screen, with questions from the audience.", 2048, 1442],
-      ["Two people with name tags at the meetup.", 1492, 2048],
-      ["A slide: Shrinking your footprint, practical controls.", 2048, 1537],
-      ["With one of the speakers, in front of the raffle wheel.", 1489, 2048],
-      ["A friend greets the viewers during the raffle, with subtitles in Filipino.", 1080, 1920, true],
-      ["My name tag, two key chains, a sticker and the flyers with the speakers.", 2048, 1625],
-      ["A selfie with the whole group.", 2048, 1536],
-      ["A slide: Fix at the strongest layer.", 2048, 1736],
-      ["My card for the event: I'm going! Saturday, October 24, 6 PM, Huawei Technologies Inc.", 1080, 1920],
+      "The group photo of the meetup, under the chandeliers of the showroom.",
+      "With bossROD, both of us with a name tag.",
+      "A panel of four in front of the meetup screen, with questions from the audience.",
+      "Two people with name tags at the meetup.",
+      "A slide: Shrinking your footprint, practical controls.",
+      "With one of the speakers, in front of the raffle wheel.",
+      "A friend greets the viewers during the raffle, with subtitles in Filipino.",
+      "My name tag, two key chains, a sticker and the flyers with the speakers.",
+      "A selfie with the whole group.",
+      "A slide: Fix at the strongest layer.",
+      "My card for the event: I'm going! Saturday, October 24, 6 PM, Huawei Technologies Inc.",
     ]),
   },
   {
@@ -658,25 +612,25 @@ export const POSTS: Post[] = [
       { points: ["https://www.facebook.com/share/p/1D7ya5UHXk/", "https://www.facebook.com/share/p/19JPCnPyDK/"] },
     ],
     media: media("04", [
-      ["The group photo of AWS Community Day Philippines 2026.", 2048, 1365],
-      ["A panel of five on stage: IT Careers & Salary Benchmark in the Philippines.", 2048, 1536],
-      ["With a speaker, and the talk: App Development with AWS.", 1080, 1920],
-      ["The booth of Tutorials Dojo.", 1708, 2048],
-      ["Two slides: Why AWS?, and self-hosting OpenClaw on Amazon Lightsail.", 1080, 1920],
-      ["A speaker's selfie with the audience.", 2048, 1536],
-      ["Two people with thumbs up in front of a white wall.", 1152, 2048],
-      ["With bossROD, and the talk on risk tiers.", 1080, 1920],
-      ["What I took home: the lanyard, stickers, a pin, a pen and my attendee badge.", 2048, 1651],
-      ["A group selfie with the whole room.", 2048, 1536],
-      ["A talk, and a slide on chip architecture: Trainium and Inferentia2.", 1080, 1920],
-      ["A selfie of four.", 2048, 1536],
-      ["The panel of five on stage.", 2048, 1536],
-      ["The screen that says: Welcome to AWS Community Day Philippines.", 2048, 1865],
-      ["The banner of Trainocate Philippines.", 1305, 2048],
-      ["A talk on SRE core principles.", 2048, 1452],
-      ["Another selfie of four.", 2048, 1536],
-      ["A photo booth strip with yellow helmets: Build, Break, Repeat.", 1080, 1920],
-      ["A talk on the stage: Supercharging AFT with Terragrunt.", 2048, 1597],
+      "The group photo of AWS Community Day Philippines 2026.",
+      "A panel of five on stage: IT Careers & Salary Benchmark in the Philippines.",
+      "With a speaker, and the talk: App Development with AWS.",
+      "The booth of Tutorials Dojo.",
+      "Two slides: Why AWS?, and self-hosting OpenClaw on Amazon Lightsail.",
+      "A speaker's selfie with the audience.",
+      "Two people with thumbs up in front of a white wall.",
+      "With bossROD, and the talk on risk tiers.",
+      "What I took home: the lanyard, stickers, a pin, a pen and my attendee badge.",
+      "A group selfie with the whole room.",
+      "A talk, and a slide on chip architecture: Trainium and Inferentia2.",
+      "A selfie of four.",
+      "The panel of five on stage.",
+      "The screen that says: Welcome to AWS Community Day Philippines.",
+      "The banner of Trainocate Philippines.",
+      "A talk on SRE core principles.",
+      "Another selfie of four.",
+      "A photo booth strip with yellow helmets: Build, Break, Repeat.",
+      "A talk on the stage: Supercharging AFT with Terragrunt.",
     ]),
   },
   {
@@ -701,8 +655,8 @@ export const POSTS: Post[] = [
       "What specific methods do you use to keep your local tech communities active and welcoming?",
     ],
     media: media("03", [
-      ["The swag on a table: a purple shirt, a bottle, a lanyard, a notebook, a tote bag and a card.", 2048, 1536],
-      ["Two selfies with the swag: the tote bag, then the notebook, the card and the bottle.", 1080, 1440],
+      "The swag on a table: a purple shirt, a bottle, a lanyard, a notebook, a tote bag and a card.",
+      "Two selfies with the swag: the tote bag, then the notebook, the card and the bottle.",
     ]),
   },
   {
@@ -761,17 +715,17 @@ export const POSTS: Post[] = [
       "See all partners here: https://www.meetmagento.ph/sponsors/",
     ],
     media: media("02", [
-      ["Everyone at Meet Magento PH 2025 in the hall, waving.", 2048, 1365],
-      ["Seven name badges, held together in front of the yellow wall of the event.", 1536, 2048],
-      ["A talk with the slide: The Digital shift isn't over.", 2048, 1510],
-      ["The food: a rice bowl, and a plate with pasta and a sandwich.", 1080, 1920],
-      ["The venue and its garden in the late afternoon.", 1536, 2048],
-      ["The shirt of the event, Biyaheng MMPH 25, with cards and stickers.", 1440, 1440],
-      ["Seven people in front of the yellow wall of the event.", 2048, 1518],
-      ["Two panels on stage: Breaking Barriers, Building Markets, and the Merchant Talk.", 1080, 1920],
-      ["A cake pop from Builda that says: Bite me.", 2048, 1676],
-      ["The venue at dusk, under string lights.", 1609, 2048],
-      ["People around a table at the booth of the Dev Team.", 1440, 960],
+      "Everyone at Meet Magento PH 2025 in the hall, waving.",
+      "Seven name badges, held together in front of the yellow wall of the event.",
+      "A talk with the slide: The Digital shift isn't over.",
+      "The food: a rice bowl, and a plate with pasta and a sandwich.",
+      "The venue and its garden in the late afternoon.",
+      "The shirt of the event, Biyaheng MMPH 25, with cards and stickers.",
+      "Seven people in front of the yellow wall of the event.",
+      "Two panels on stage: Breaking Barriers, Building Markets, and the Merchant Talk.",
+      "A cake pop from Builda that says: Bite me.",
+      "The venue at dusk, under string lights.",
+      "People around a table at the booth of the Dev Team.",
     ]),
   },
   {

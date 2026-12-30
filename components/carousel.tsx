@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { Clip } from "@/components/clip";
 import { Icons } from "@/components/icons";
 import { Lightbox } from "@/components/lightbox";
@@ -17,6 +17,8 @@ type CarouselProps = {
 
 const ratioOf = (shot: Shot) => shot.width / shot.height;
 
+const FULL_WIDTH = "(max-width: 900px) 100vw, 1040px";
+
 // The width a picture really gets in a frame that shows all of it. The frame is 16:9. On phones it has the shape `frame` (.is-whole in globals.css).
 function sizesIn(frame: number, shot: Shot) {
   const share = (shape: number) => Math.min(1, ratioOf(shot) / shape);
@@ -31,6 +33,7 @@ export function Carousel({ shots, label, isWhole = false }: CarouselProps) {
   const pictures = shots.filter((s) => !s.video);
   // On phones, tall pictures get a square. With wide ones only, the frame is as flat as they are.
   const frame = Math.max(1, Math.min(...shots.map(ratioOf)));
+  const sizesOf = useCallback((shot: Shot) => (isWhole ? sizesIn(frame, shot) : FULL_WIDTH), [isWhole, frame]);
 
   const go = (i: number, smooth = true) => {
     const el = track.current;
@@ -47,7 +50,7 @@ export function Carousel({ shots, label, isWhole = false }: CarouselProps) {
     <div className="stack gap-s" role="group" aria-label={label}>
       <div ref={track} className={`carousel ${isWhole ? "is-whole" : ""}`} style={isWhole ? ({ "--frame": frame } as React.CSSProperties) : undefined} onScroll={(e) => setIndex(Math.round(e.currentTarget.scrollLeft / e.currentTarget.clientWidth))}>
         {shots.map((s, i) => {
-          const picture = <Image src={s.src} alt={s.video ? "" : s.alt} width={s.width} height={s.height} sizes={isWhole ? sizesIn(frame, s) : "(max-width: 900px) 100vw, 1040px"} loading={i <= index + 1 ? "eager" : "lazy"} />;
+          const picture = <Image src={s.src} alt={s.video ? "" : s.alt} width={s.width} height={s.height} sizes={sizesOf(s)} loading={i <= index + 1 ? "eager" : "lazy"} />;
           if (s.video) return <Clip key={s.src} shot={s} isShown={i === index}>{picture}</Clip>;
           return (
             <button key={s.src} type="button" className="shot" onClick={() => view(pictures.indexOf(s))}>
@@ -69,7 +72,7 @@ export function Carousel({ shots, label, isWhole = false }: CarouselProps) {
           </>
         )}
       </div>
-      <Lightbox shots={pictures} label={label} isWhole={isWhole} index={viewing} onIndex={view} onClose={() => setViewing(null)} />
+      <Lightbox shots={pictures} label={label} isWhole={isWhole} previewSizes={sizesOf} index={viewing} onIndex={view} onClose={() => setViewing(null)} />
     </div>
   );
 }

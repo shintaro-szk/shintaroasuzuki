@@ -1,5 +1,5 @@
-import Image from "next/image";
 import { Blank } from "@/components/blank";
+import { Cover } from "@/components/cover";
 import { SheetLink } from "@/components/sheet";
 import { STATUS_LABEL, type Project } from "@/lib/data";
 
@@ -10,7 +10,7 @@ export function ProjectCard({ project, wide }: { project: Project; wide: boolean
     <SheetLink href={`/projects/${project.slug}`} className="card tap">
       <div className="card-media">
         {cover ? (
-          <Image src={cover.src} alt="" width={cover.width} height={cover.height} loading="eager" fetchPriority="low" sizes={wide ? "(max-width: 900px) 100vw, 1040px" : "(max-width: 700px) 100vw, 510px"} />
+          <Cover shot={cover} sizes={wide ? "(max-width: 900px) 100vw, 1040px" : "(max-width: 700px) 100vw, 510px"} />
         ) : (
           <Blank />
         )}

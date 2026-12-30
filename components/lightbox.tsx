@@ -1,34 +1,49 @@
 "use client";
 
-import Image from "next/image";
-import { useEffect, useRef } from "react";
+import Image, { getImageProps } from "next/image";
+import { useEffect, useRef, useState } from "react";
 import { raiseCursor } from "@/components/cursor";
 import { Icons } from "@/components/icons";
 import type { Shot } from "@/lib/data";
 
 const SWIPE_PX = 50;
+const WINDOW_WIDTH = () => "(max-width: 900px) 100vw, 1040px";
 
 type LightboxProps = {
   shots: Shot[];
   label: string;
   // Shown above the caption when the page behind the viewer does not say what the pictures belong to.
   title?: string;
-  // For stories and the photos of a post: the file itself, all of it on one screen. The caption is only read out.
+  // For stories and the photos of a post: all of it on one screen. The caption is only read out.
   isWhole?: boolean;
+  // The `sizes` a picture has on the page behind the viewer. So the viewer starts with the copy that is there already.
+  previewSizes?: (shot: Shot) => string;
   // The open shot, or null when the viewer is closed.
   index: number | null;
   onIndex: (index: number) => void;
   onClose: () => void;
 };
 
-// Shows a picture uncropped. Wide shots, photos and stories fit the window; tall screenshots keep a readable width and scroll.
-export function Lightbox({ shots, label, title, isWhole = false, index, onIndex, onClose }: LightboxProps) {
+// Fetches a copy for the page before it is needed. The browser picks the same one that it will show.
+function fetchPreview({ src, width, height }: Shot, sizes: string) {
+  const { props } = getImageProps({ src, width, height, sizes, alt: "" });
+  const image = new window.Image();
+  image.sizes = sizes;
+  image.srcset = props.srcSet ?? "";
+  image.src = props.src;
+  return image;
+}
+
+// Shows the original file, uncropped. A smaller copy stands in for it until it is there. Wide shots, photos and stories fit the window; tall screenshots keep a readable width and scroll.
+export function Lightbox({ shots, label, title, isWhole = false, previewSizes = WINDOW_WIDTH, index, onIndex, onClose }: LightboxProps) {
   const dialog = useRef<HTMLDialogElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const touch = useRef<{ x: number; y: number } | null>(null);
   const ahead = useRef<HTMLImageElement[]>([]);
   const open = index !== null;
   const shot = open ? shots[index] : undefined;
+  // The address of the last original that has arrived.
+  const [arrived, setArrived] = useState<string | null>(null);
 
   useEffect(() => {
     if (!open || dialog.current?.open) return;
@@ -49,15 +64,19 @@ export function Lightbox({ shots, label, title, isWhole = false, index, onIndex,
     stage.current?.scrollTo(0, 0);
   }, [index]);
 
-  // The pictures around the open one load ahead, so the next step shows a picture at once.
+  // Copies of the pictures around the open one load ahead, so the next step shows a picture at once.
   useEffect(() => {
-    if (!isWhole || index === null) return;
-    ahead.current = [shots[index + 1], shots[index - 1], shots[index + 2]].filter(Boolean).map(({ src }) => {
-      const image = new window.Image();
-      image.src = src;
-      return image;
-    });
-  }, [isWhole, index, shots]);
+    if (index === null) return;
+    ahead.current = [shots[index + 1], shots[index - 1], shots[index + 2]].filter(Boolean).map((s) => fetchPreview(s, previewSizes(s)));
+  }, [index, shots, previewSizes]);
+
+  // The next original only follows when the open one is there. So it never slows that one down.
+  useEffect(() => {
+    if (index === null || arrived !== shots[index]?.src || !shots[index + 1]) return;
+    const image = new window.Image();
+    image.src = shots[index + 1].src;
+    ahead.current.push(image);
+  }, [arrived, index, shots]);
 
   const go = (step: number) => {
     if (index === null) return;
@@ -105,18 +124,14 @@ export function Lightbox({ shots, label, title, isWhole = false, index, onIndex,
             onTouchStart={(e) => { touch.current = e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null; }}
             onTouchEnd={onTouchEnd}
           >
-            <Image
+            <div
               key={shot.src}
-              src={shot.src}
-              alt={shot.alt}
-              width={shot.width}
-              height={shot.height}
-              sizes="100vw"
-              loading="eager"
-              unoptimized={isWhole}
-              className={!isWhole && shot.height > shot.width ? "is-tall" : undefined}
+              className={`viewer-shot${!isWhole && shot.height > shot.width ? " is-tall" : ""}`}
               style={{ "--shot-w": `${shot.width}px`, "--shot-ratio": shot.width / shot.height } as React.CSSProperties}
-            />
+            >
+              <Image src={shot.src} alt="" width={shot.width} height={shot.height} sizes={previewSizes(shot)} loading="eager" />
+              <Image src={shot.src} alt={shot.alt} width={shot.width} height={shot.height} unoptimized loading="eager" className={arrived === shot.src ? "is-there" : undefined} onLoad={() => setArrived(shot.src)} />
+            </div>
           </div>
           <div className={isWhole ? "unseen" : "viewer-foot"}>
             {title && <p className="viewer-title">{title}</p>}

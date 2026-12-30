@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Logo } from "@/components/logo";
 import { SectionLink } from "@/components/section-link";
 import { ThemeToggle } from "@/components/theme";
-import { NAME } from "@/lib/data";
+import { NAME } from "@/lib/site";
 
 // Says where the visitor is. The old text leaves while the new one arrives.
 function Place({ text, atTop }: { text: string; atTop: boolean }) {
@@ -23,7 +23,7 @@ type TopbarProps = { isHome: boolean; atTop: boolean; place: string; onNavigate:
 export function Topbar({ isHome, atTop, place, onNavigate }: TopbarProps) {
   return (
     <header className="topbar">
-      <SectionLink id="top" isHome={isHome} active={atTop} onClick={onNavigate} className="home-link topbar-logo" label={`${NAME}, start of the page`}><Logo /></SectionLink>
+      <SectionLink id="home" isHome={isHome} active={atTop} onClick={onNavigate} className="home-link topbar-logo" label={`${NAME}, start of the page`}><Logo /></SectionLink>
       <Place text={place} atTop={atTop} />
       <ThemeToggle />
       {isHome && <div className="progress" aria-hidden="true"><div className="progress-past" /><div className="progress-box" /></div>}

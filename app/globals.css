@@ -290,11 +290,13 @@ button:disabled { cursor: not-allowed; }
 .page { width: 100%; max-width: var(--col); container: page / inline-size; display: flex; flex-direction: column; gap: 112px; }
 .page > main { display: flex; flex-direction: column; gap: 56px; }
 .is-home .page > main { gap: 184px; }
-.page > main:focus { outline: none; }
+.page > main:focus, .page > main > section:focus { outline: none; }
+/* An address such as /about starts at its section. Until it is there, nothing shows (see START_SCRIPT in app/layout.tsx). */
+:root[data-start] .main-inner { visibility: hidden; }
 .section { display: flex; flex-direction: column; gap: 64px; scroll-margin-top: 44px; }
 .section-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; }
 /* On a very tall window the last section still gets high enough to count as the current one. */
-#links { min-height: calc(100dvh - 520px); }
+#connect { min-height: calc(100dvh - 520px); }
 
 /* ---------- type ---------- */
 .display, .title { font-weight: 700; overflow-wrap: break-word; }
@@ -429,6 +431,9 @@ button.event:active { transform: scale(0.985); }
 }
 .posts .card-media { aspect-ratio: 3 / 2; }
 .posts .card-media img { object-position: center; }
+.cover { opacity: 0; transition: opacity var(--quick) ease-out; }
+.cover.is-there { opacity: 1; }
+@media (scripting: none) { .cover { opacity: 1; } }
 
 .stories { --per: 5; --gap: 16px; grid-auto-flow: column; grid-auto-columns: calc((100% - (var(--per) - 1) * var(--gap)) / var(--per)); }
 @container page (min-width: 801px) { .stories > li:nth-child(5n + 1) { scroll-snap-align: start; } }
@@ -595,6 +600,10 @@ button.row { width: 100%; text-align: left; }
 .carousel-foot { display: flex; align-items: flex-start; gap: 16px; }
 .carousel-caption { flex: 1; min-width: 0; padding-top: 11px; font-size: 14px; color: var(--muted); }
 .carousel-count { padding-top: 11px; font-size: 14px; color: var(--muted); }
+/* Turns a row around. Its icon makes the same turn. */
+.order-btn { min-height: 44px; display: inline-flex; align-items: center; gap: 8px; padding: 0 14px 0 10px; border: 1px solid var(--rule); font-size: 14px; white-space: nowrap; }
+.order-btn svg { flex: none; transition: transform var(--settle) var(--soft); }
+.order-btn.is-turned svg { transform: rotate(180deg); }
 .step-btns { display: flex; }
 .step-btn { width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--rule); }
 .step-btn + .step-btn { margin-left: -1px; }
@@ -658,8 +667,12 @@ button.row { width: 100%; text-align: left; }
 .viewer-stage[data-zoomed] { touch-action: auto; overscroll-behavior: auto; }
 .viewer-stage:has(+ .unseen) { margin-bottom: clamp(8px, 2vw, 24px); }
 /* Never larger than the file. Wide shots and stories also fit the height; a tall screenshot keeps its width and scrolls. */
-.viewer-stage img { width: min(100%, var(--shot-w), 100cqh * var(--shot-ratio)); height: auto; background: var(--charcoal); }
-.viewer-stage img.is-tall { width: min(100%, var(--shot-w)); }
+.viewer-shot { display: grid; width: min(100%, var(--shot-w), 100cqh * var(--shot-ratio)); background: var(--charcoal); }
+.viewer-shot.is-tall { width: min(100%, var(--shot-w)); }
+/* The copy from the page lies below. The original fades in on top of it. */
+.viewer-shot img { grid-area: 1 / 1; width: 100%; height: auto; aspect-ratio: var(--shot-ratio); }
+.viewer-shot img:last-child { opacity: 0; transition: opacity var(--quick) ease-out; }
+.viewer-shot img.is-there { opacity: 1; }
 .viewer-foot { flex: none; padding: 16px 24px 24px; font-size: 15px; text-align: center; text-wrap: balance; }
 .viewer-title { font-weight: 700; }
 /* Only read out. */
@@ -874,9 +887,12 @@ button.row { width: 100%; text-align: left; }
   .events { grid-auto-columns: calc((100% - var(--gap) - 20px) / 2); }
   .posts { grid-auto-columns: 86%; }
   .stories { grid-auto-columns: calc((100% - 2 * var(--gap) - 12px) / 3); }
-  .gallery + .carousel-foot { flex-wrap: nowrap; }
-  .gallery + .carousel-foot .carousel-caption { flex-basis: 0; padding-top: 11px; }
-  .gallery + .carousel-foot .carousel-count { flex: none; }
+  /* Two lines: what there is on the first, the buttons on the second. */
+  .gallery + .carousel-foot { display: grid; grid-template-columns: 1fr auto; gap: 8px 16px; align-items: center; }
+  .gallery + .carousel-foot > :is(.carousel-caption, .carousel-count) { padding-top: 0; }
+  .gallery + .carousel-foot > .carousel-count { justify-self: end; }
+  .gallery + .carousel-foot > .order-btn { grid-area: 2 / 1; justify-self: start; }
+  .gallery + .carousel-foot > .step-btns { grid-area: 2 / 2; }
   .event-name, .event-more { font-size: 14px; }
   .event .blank::after { inset: 8px; }
   .event .shot-cue { right: 6px; bottom: 6px; min-height: 28px; padding: 0 8px; }

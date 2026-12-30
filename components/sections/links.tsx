@@ -4,7 +4,7 @@ import { LINKS } from "@/lib/data";
 
 export function Links() {
   return (
-    <Section id="links">
+    <Section id="connect">
       <ul className="tiles">
         {LINKS.map(({ label, handle, href, icon }) => {
           const Icon = Icons[icon];

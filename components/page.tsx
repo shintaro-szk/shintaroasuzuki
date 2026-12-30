@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ViewTransition } from "react";
 import { Icons } from "@/components/icons";
-import { NAME } from "@/lib/data";
+import { NAME } from "@/lib/site";
 
 export function Page({ children }: { children: React.ReactNode }) {
   return (

@@ -24,7 +24,7 @@ export default async function PostPage({ params }: Props) {
 
   return (
     <Page>
-      <BackLink href="/#posts">All posts</BackLink>
+      <BackLink href="/posts">All posts</BackLink>
       <PostDetail post={post} />
     </Page>
   );

@@ -1,5 +1,5 @@
 import { Icons } from "@/components/icons";
-import { LINKS_SECTION } from "@/lib/data";
+import { LINKS_SECTION } from "@/lib/site";
 
 // The content of the contact button in the sidebar. On hover a darker red fills it and the arrow runs down.
 export function ConnectLabel() {

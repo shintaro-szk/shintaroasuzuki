@@ -24,7 +24,7 @@ export default async function ProjectPage({ params }: Props) {
 
   return (
     <Page>
-      <BackLink href="/#projects">All projects</BackLink>
+      <BackLink href="/projects">All projects</BackLink>
       <ProjectDetail project={project} />
     </Page>
   );

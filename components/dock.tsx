@@ -1,10 +1,10 @@
 import { Icons } from "@/components/icons";
 import { SectionLink } from "@/components/section-link";
-import { LINKS_SECTION, SECTIONS } from "@/lib/data";
+import { LINKS_SECTION, SECTIONS } from "@/lib/site";
 
 // The sidebar of small screens: a row of squares at the bottom, in reach of the thumb.
 const STOPS = [
-  { id: "top", label: "Home", icon: "home" },
+  { id: "home", label: "Home", icon: "home" },
   { id: "about", label: "About", icon: "about" },
   { id: "projects", label: "Projects", icon: "projects" },
   { id: "experience", label: "Experience", icon: "experience" },

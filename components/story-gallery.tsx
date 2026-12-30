@@ -1,14 +1,18 @@
 "use client";
 
-import Image from "next/image";
 import { useRef, useState } from "react";
-import { Gallery } from "@/components/gallery";
+import { Cover } from "@/components/cover";
+import { Gallery, useOrder } from "@/components/gallery";
 import { Icons } from "@/components/icons";
 import { Lightbox } from "@/components/lightbox";
 import type { Shot } from "@/lib/data";
 
+const TILE = "(max-width: 673px) 33vw, 200px";
+const tileSizes = () => TILE;
+
 // All stories in one row of tall tiles. Each one opens in the viewer, which leafs through all of them.
 export function StoryGallery({ stories }: { stories: Shot[] }) {
+  const order = useOrder(stories);
   const [viewing, setViewing] = useState<number | null>(null);
   const tiles = useRef<(HTMLButtonElement | null)[]>([]);
 
@@ -20,17 +24,17 @@ export function StoryGallery({ stories }: { stories: Shot[] }) {
 
   return (
     <>
-      <Gallery items={stories} className="stories" per={5} name="stories" showing={viewing}>
+      <Gallery order={order} className="stories" per={5} name="stories" showing={viewing}>
         {(story, i, isNear) => (
           <li key={story.src}>
-            <button ref={(el) => { tiles.current[i] = el; }} type="button" className="story" onClick={() => setViewing(i)}>
-              <Image src={story.src} alt={story.alt} width={story.width} height={story.height} sizes="(max-width: 673px) 33vw, 200px" loading={isNear ? "eager" : "lazy"} />
+            <button ref={(el) => { tiles.current[i] = el; }} type="button" className="story" aria-label={story.alt} onClick={() => setViewing(i)}>
+              <Cover shot={story} sizes={TILE} isNear={isNear} />
               <span className="story-cue"><Icons.expand /></span>
             </button>
           </li>
         )}
       </Gallery>
-      <Lightbox shots={stories} label="Highlights (Stories)" isWhole index={viewing} onIndex={setViewing} onClose={onClose} />
+      <Lightbox shots={order.items} label="Highlights" isWhole previewSizes={tileSizes} index={viewing} onIndex={setViewing} onClose={onClose} />
     </>
   );
 }

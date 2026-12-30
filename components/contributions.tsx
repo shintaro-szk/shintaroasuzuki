@@ -1,5 +1,5 @@
 import { GraphReadout } from "@/components/graph-readout";
-import { GITHUB_URL, HANDLE } from "@/lib/data";
+import { GITHUB_URL, HANDLE } from "@/lib/site";
 
 type Day = { date: string; count: number; level: number };
 type Year = { days: Day[]; total: number };
