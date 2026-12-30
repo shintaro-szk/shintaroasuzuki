@@ -102,7 +102,7 @@ html {
 @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
 html, body { margin: 0; overflow-x: clip; }
 /* The scrollbar gutter stays, so the page does not jump. It takes the color of the viewer. */
-html:has(dialog[open]) { overflow: hidden; background: var(--viewer); }
+html:has(dialog[open]) { overflow: hidden; background: var(--viewer); overscroll-behavior: none; }
 html:has(.sheet[open]) { background: color-mix(in srgb, var(--bg), #08080a 76%); }
 body {
   background: var(--bg);
@@ -386,12 +386,15 @@ button:disabled { cursor: not-allowed; }
 .blank .square-solid { transform: translate(calc(var(--cell) * var(--x)), calc(var(--cell) * var(--y))); }
 .blank .square-open { transform: translate(calc(var(--cell) * (var(--x) + 1)), calc(var(--cell) * (var(--y) + 1))); }
 
-/* ---------- events ---------- */
-/* components/event-gallery.tsx. A page is the first half of its events in the upper row and the second half below them. */
-.events {
-  --gap: 24px; display: grid; grid-template-rows: repeat(2, auto); gap: 32px var(--gap); margin: -5px; padding: 5px;
+/* ---------- galleries ---------- */
+/* components/gallery.tsx. --per says how many items make a page. */
+.gallery {
+  --gap: 24px; display: grid; gap: 32px var(--gap); margin: -5px; padding: 5px;
   overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-inline: 5px; scrollbar-width: none;
 }
+
+/* A page is the first half of its events in the upper row and the second half below them. */
+.events { grid-template-rows: repeat(2, auto); }
 @container page (min-width: 621px) {
   .events { --per: 6; grid-auto-columns: calc((100% - 2 * var(--gap)) / 3); }
   .events > li { grid-row: 1; }
@@ -413,6 +416,24 @@ button.event:active { transform: scale(0.985); }
 .event-name, .event-more { display: block; font-size: 15px; line-height: 1.45; text-wrap: pretty; }
 .event-name { font-weight: 600; }
 .event-more { color: var(--muted); }
+
+.stories { --per: 5; --gap: 16px; grid-auto-flow: column; grid-auto-columns: calc((100% - (var(--per) - 1) * var(--gap)) / var(--per)); }
+@container page (min-width: 801px) { .stories > li:nth-child(5n + 1) { scroll-snap-align: start; } }
+@container page (min-width: 621px) and (max-width: 800px) {
+  .stories { --per: 4; }
+  .stories > li:nth-child(4n + 1) { scroll-snap-align: start; }
+}
+@container page (max-width: 620px) {
+  .stories { --per: 3; --gap: 8px; }
+  .stories > li:nth-child(3n + 1) { scroll-snap-align: start; }
+}
+.story { position: relative; display: block; overflow: hidden; width: 100%; aspect-ratio: 9 / 16; background: var(--sumi); border: 1px solid var(--line); border-radius: var(--radius); transition: transform var(--fast) var(--soft); }
+.story:active { transform: scale(0.985); }
+.story img { width: 100%; height: 100%; object-fit: cover; }
+/* The red square of the banner comes in from the corner. */
+.story-cue { position: absolute; right: 0; bottom: 0; width: 44px; height: 44px; display: grid; place-items: center; background: var(--vermilion); color: var(--white); transform: translate(100%, 100%); transition: transform var(--fast) var(--soft); }
+.story:focus-visible .story-cue { transform: none; }
+@media (hover: hover) { .story:hover .story-cue { transform: none; } }
 
 /* ---------- lists ---------- */
 .section-head { display: flex; justify-content: space-between; align-items: center; gap: 16px; min-height: 44px; padding-bottom: 10px; border-bottom: 1px solid var(--rule); }
@@ -489,7 +510,6 @@ button.row { width: 100%; text-align: left; }
 .blank-value { position: relative; display: inline-block; padding-left: 17px; color: var(--muted); font-weight: 400; font-style: italic; letter-spacing: 0; }
 .blank-value::before { content: ""; position: absolute; left: 0; top: calc(0.5lh - 4px); width: 8px; height: 8px; border: 1.5px solid var(--vermilion); }
 
-.slots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
 .slot { height: 100%; min-height: 176px; display: flex; flex-direction: column; gap: 10px; padding: 22px 24px; background: var(--slot); border: 1px dashed var(--slot-edge); font-size: 15px; line-height: 1.55; }
 .slot-alone { min-height: 0; }
 .slot-row { height: auto; min-height: 0; margin-top: 8px; padding: 18px 20px; font-size: 14px; }
@@ -601,11 +621,17 @@ button.row { width: 100%; text-align: left; }
 .viewer-bar { flex: none; display: flex; align-items: center; gap: 16px; padding: 10px 12px 10px 24px; }
 .viewer-bar .carousel-count { flex: 1; padding: 0; }
 .viewer-stage { flex: 1; min-height: 0; container-type: size; overflow: auto; overscroll-behavior: contain; display: grid; justify-items: center; align-items: safe center; margin: 0 clamp(8px, 2vw, 24px); scrollbar-color: var(--rule) transparent; }
-/* Never larger than the file. A wide shot also fits the height; a tall one keeps its width and scrolls. */
+/* A swipe sideways belongs to the viewer. Without these rules, the browser takes it as "go back" and leaves the site. A zoomed picture can be moved in all directions. */
+.viewer-stage { touch-action: pan-y pinch-zoom; }
+.viewer-stage[data-zoomed] { touch-action: auto; overscroll-behavior: auto; }
+.viewer-stage:has(+ .unseen) { margin-bottom: clamp(8px, 2vw, 24px); }
+/* Never larger than the file. Wide shots and stories also fit the height; a tall screenshot keeps its width and scrolls. */
 .viewer-stage img { width: min(100%, var(--shot-w), 100cqh * var(--shot-ratio)); height: auto; background: var(--charcoal); }
 .viewer-stage img.is-tall { width: min(100%, var(--shot-w)); }
 .viewer-foot { flex: none; padding: 16px 24px 24px; font-size: 15px; text-align: center; text-wrap: balance; }
 .viewer-title { font-weight: 700; }
+/* Only read out. */
+.unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
 /* ---------- cursor ---------- */
 /* components/cursor.tsx moves these. It adds has-cursor only while the squares are on screen, so the system cursor never just vanishes. */
@@ -638,7 +664,7 @@ button.row { width: 100%; text-align: left; }
   .mark { display: block; flex: none; width: 336px; height: 224px; overflow: visible; }
 }
 @container page (max-width: 800px) {
-  .split, .slots { grid-template-columns: minmax(0, 1fr); }
+  .split { grid-template-columns: minmax(0, 1fr); }
   .about { column-gap: 32px; }
   .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .slot { min-height: 0; }
@@ -811,10 +837,12 @@ button.row { width: 100%; text-align: left; }
   }
   .swipe > li { flex: 0 0 86%; min-width: 0; scroll-snap-align: start; }
   /* The next page peeks in, which says that the row goes on. */
-  .events { margin: -5px calc(var(--gutter) * -1); padding: 5px var(--gutter); scroll-padding-inline: var(--gutter); grid-auto-columns: calc((100% - var(--gap) - 20px) / 2); }
-  .events + .carousel-foot { flex-wrap: nowrap; }
-  .events + .carousel-foot .carousel-caption { flex-basis: 0; padding-top: 11px; }
-  .events + .carousel-foot .carousel-count { flex: none; }
+  .gallery { margin: -5px calc(var(--gutter) * -1); padding: 5px var(--gutter); scroll-padding-inline: var(--gutter); }
+  .events { grid-auto-columns: calc((100% - var(--gap) - 20px) / 2); }
+  .stories { grid-auto-columns: calc((100% - 2 * var(--gap) - 12px) / 3); }
+  .gallery + .carousel-foot { flex-wrap: nowrap; }
+  .gallery + .carousel-foot .carousel-caption { flex-basis: 0; padding-top: 11px; }
+  .gallery + .carousel-foot .carousel-count { flex: none; }
   .event-name, .event-more { font-size: 14px; }
   .event .blank::after { inset: 8px; }
   .event .shot-cue { right: 6px; bottom: 6px; min-height: 28px; padding: 0 8px; }
@@ -906,7 +934,7 @@ button.row { width: 100%; text-align: left; }
   @supports (animation-timeline: view()) {
     .timeline::after { animation: draw linear both; animation-timeline: view(); animation-range: cover 4% cover 50%; }
     .chip-lit { animation: appear linear both; animation-timeline: view(); animation-range: cover 44% cover 52%; }
-    .section-top > .stack, .about, .slots > li, .events, .entry, .stop, .cards > li, .project-row, .graph-body, .tiles > li {
+    .section-top > .stack, .about, .gallery, .entry, .stop, .cards > li, .project-row, .graph-body, .tiles > li {
       animation: settle var(--soft) both; animation-timeline: view(); animation-range: cover 0% cover 26%;
     }
     /* On phones a row arrives as a whole: its items lie in a scroller of their own. */

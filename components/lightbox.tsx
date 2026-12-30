@@ -13,17 +13,20 @@ type LightboxProps = {
   label: string;
   // Shown above the caption when the page behind the viewer does not say what the pictures belong to.
   title?: string;
+  // Stories are tall and belong on one screen. Their words are already in the picture, so the caption is only read out.
+  isStory?: boolean;
   // The open shot, or null when the viewer is closed.
   index: number | null;
   onIndex: (index: number) => void;
   onClose: () => void;
 };
 
-// Shows a picture uncropped. Wide shots fit the window; tall ones keep a readable width and scroll.
-export function Lightbox({ shots, label, title, index, onIndex, onClose }: LightboxProps) {
+// Shows a picture uncropped. Wide shots and stories fit the window; tall screenshots keep a readable width and scroll.
+export function Lightbox({ shots, label, title, isStory = false, index, onIndex, onClose }: LightboxProps) {
   const dialog = useRef<HTMLDialogElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const touch = useRef<{ x: number; y: number } | null>(null);
+  const ahead = useRef<HTMLImageElement[]>([]);
   const open = index !== null;
   const shot = open ? shots[index] : undefined;
 
@@ -34,8 +37,27 @@ export function Lightbox({ shots, label, title, index, onIndex, onClose }: Light
   }, [open]);
 
   useEffect(() => {
+    const view = window.visualViewport;
+    if (!open || !view) return;
+    const look = () => stage.current?.toggleAttribute("data-zoomed", view.scale > 1.01);
+    look();
+    view.addEventListener("resize", look);
+    return () => view.removeEventListener("resize", look);
+  }, [open]);
+
+  useEffect(() => {
     stage.current?.scrollTo(0, 0);
   }, [index]);
+
+  // The stories around the open one load ahead, so the next step shows a picture at once.
+  useEffect(() => {
+    if (!isStory || index === null) return;
+    ahead.current = [shots[index + 1], shots[index - 1], shots[index + 2]].filter(Boolean).map(({ src }) => {
+      const image = new window.Image();
+      image.src = src;
+      return image;
+    });
+  }, [isStory, index, shots]);
 
   const go = (step: number) => {
     if (index === null) return;
@@ -52,7 +74,8 @@ export function Lightbox({ shots, label, title, index, onIndex, onClose }: Light
     const start = touch.current;
     const end = e.changedTouches[0];
     touch.current = null;
-    if (!start || !end) return;
+    // On a zoomed picture, a finger moves around in it.
+    if (!start || !end || stage.current?.hasAttribute("data-zoomed")) return;
     const dx = end.clientX - start.x;
     if (Math.abs(dx) > SWIPE_PX && Math.abs(dx) > Math.abs(end.clientY - start.y) * 1.5) go(dx < 0 ? 1 : -1);
   };
@@ -90,11 +113,12 @@ export function Lightbox({ shots, label, title, index, onIndex, onClose }: Light
               height={shot.height}
               sizes="100vw"
               loading="eager"
-              className={shot.height > shot.width ? "is-tall" : undefined}
+              unoptimized={isStory}
+              className={!isStory && shot.height > shot.width ? "is-tall" : undefined}
               style={{ "--shot-w": `${shot.width}px`, "--shot-ratio": shot.width / shot.height } as React.CSSProperties}
             />
           </div>
-          <div className="viewer-foot">
+          <div className={isStory ? "unseen" : "viewer-foot"}>
             {title && <p className="viewer-title">{title}</p>}
             <p aria-live="polite">{shot.alt}</p>
           </div>

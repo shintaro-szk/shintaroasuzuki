@@ -47,7 +47,7 @@ export const SECTIONS: Section[] = [
   { id: "posts", label: "Posts", icon: "posts", intro: "Notes on what I am building and learning." },
   { id: "events", label: "Events & Community", icon: "events", intro: "Conferences, workshops and meetups I took part in." },
   { id: "hackathons", label: "Hackathons", icon: "hackathons", intro: "What I built against the clock, and how it went." },
-  { id: "highlights", label: "Highlights", icon: "highlights", intro: "The moments that stand out so far." },
+  { id: "highlights", label: "Highlights (Stories)", icon: "highlights", intro: "A compilation of my past stories." },
   { id: "projects", label: "Projects", icon: "projects", intro: "What I have built so far, and the course work I keep in public." },
   { id: "licenses", label: "Licenses & Certifications", icon: "licenses", intro: "Certificates and test results." },
   { id: "experience", label: "Experience & Organizations", icon: "experience", intro: "The teams I work with, and the groups I belong to." },
@@ -397,10 +397,51 @@ export const HACKATHONS: Entry[] = [
   "AWS Innovation Cup 2025",
 ].map((title) => ({ title, place: "[Your result]", period: "[date]", note: "[What you built, and with whom]" }));
 
-export const HIGHLIGHTS = Array.from({ length: 3 }, () => ({
-  title: "[Highlight]",
-  note: "[What happened, and why it matters]",
-}));
+const story = (file: string, alt: string, width = 1080, height = 1920): Shot => ({ src: `/highlights/${file}`, alt, width, height });
+
+// Newest first, in the order of the numbers. The files lie in public/highlights/, all of them in 9:16.
+// 29, 32, 33 and 36 were videos of one still picture.
+export const HIGHLIGHTS: Shot[] = [
+  story("39.jpg", "My post about Café Notion Philippines: five casual hours of coffee and open tables, with photos of the group.", 1152, 2048),
+  story("38.jpg", "Photo strip from Student Community Day Mega Manila 2026: a group with props in three poses."),
+  story("37.jpg", "My Pro Pass on an AWS Student lanyard, held up during a talk."),
+  story("36.png", "Nice meeting you, Shin: two people with thumbs up in front of a white wall.", 720, 1280),
+  story("35.jpg", "With bossrod.tv, and the talk with the slide: Every tool needs a risk tier."),
+  story("34.jpg", "With bryl.lim, and the talk: App Development with AWS."),
+  story("33.png", "Banat ulit: my calendar for August and September, with AWS Community Day Philippines and Echelon Philippines.", 720, 1280),
+  story("32.png", "Three episodes of the Good to Live Podcast. Number 44 is mine.", 720, 1280),
+  story("31.jpg", "July 28-29, DLSU Hackercup 2026 wrap-up: the hall, the team, and the project Tudlo."),
+  story("30.jpg", "Andaming mamaw: the kit, the stage and the food at the eGovPH Hackathon 2026."),
+  story("29.png", "Podcast done, solid podcast opportunity: a leather jacket, cushions and a microphone case.", 720, 1280),
+  story("28.jpg", "June 29, SkillBuilder Execution Workshop: a talk on leading a team, the AWS office, and a street at night."),
+  story("27.jpg", "June 28, third workshop done: Celestial Effervescence, on serverless APIs with AWS Lambda and API Gateway."),
+  story("26.jpg", "June 27, ACM hackathon wrap-up: finalist with team Fine Tuned."),
+  story("25.jpg", "Day 2 done, finals secured: the top 10 of TechSprint: Asteria, with Fine Tuned on the list."),
+  story("24.jpg", "SkillBuilder Department onboarding at AWS Student User Group Philippines: the team in a video call."),
+  story("23.jpg", "June 17, 2026: the group around a café table with laptops."),
+  story("22.jpg", "Yesterday was a blast: Café Cursor Manila and a few other spots, with coffee, snacks and quick meetings."),
+  story("21.jpg", "Café Cursor Manila at Alto Grounds: the group, the entrance, and the chalkboard sign."),
+  story("20.jpg", "Onboarding of the SkillBuilder Department at AWS Student Builder Group - Celestia, in a video call."),
+  story("19.jpg", "Cursor Manila: Hack Sprint. The room, the app on a screen, and two people at the lectern."),
+  story("18.jpg", "Cramming the demo before 5 AM: a video project on the screen."),
+  story("17.jpg", "Deploying soon: three people with laptops at the Filipinas Heritage Library."),
+  story("16.jpg", "Preparatory meeting for a hackathon, done: three people and a plate of waffles at The Coffee Bee."),
+  story("15.jpg", "OpenClaw Meetup Manila: the talks, the food, and photos of the group."),
+  story("14.jpg", "Onto the next chapter: from hackathon project to startup, as Co-Founder and Chief Operating Officer of SkillSeed."),
+  story("13.jpg", "At the AWS office: a group selfie, the street from above, and the AWS sign."),
+  story("12.jpg", "At Seven NEO, Bonifacio Global City: a talk, the view over the city, and my lanyard with badges."),
+  story("11.jpg", "Evening grind: an iced coffee in front of a laptop."),
+  story("10.jpg", "Beyond the Clouds at De La Salle University: three talks in a classroom."),
+  story("09.jpg", "Two group photos at the Alibaba Cloud office."),
+  story("08.jpg", "Final pitching before winning: SkillSeed on stage, in front of the judges."),
+  story("07.jpg", "Took the opportunity to pitch to Apl.de.Ap: two selfies and a photo of the conversation."),
+  story("06.jpg", "Pitching Day: the SkillSeed page, a screen in the room, and a pastry."),
+  story("05.jpg", "Yesterday with Sir Jon Bonso: two selfies, one of them with plates of food."),
+  story("04.jpg", "Developer Camp Manila 2026: my participant badge, the stage, a coffee, and a speaker on the screen."),
+  story("03.jpg", "My name tag with Qwen and Alibaba Cloud stickers, the Nickel Asia Corp. sign, and the banners of the event."),
+  story("02.jpg", "A slide on being the youngest in the room, and the traffic near Arthaland Century Pacific Tower.", 360, 640),
+  story("01.jpg", "EmpowHER at the AWS office: a talk, a poster for Women's Month, and a slide on leadership.", 360, 640),
+];
 
 export type Post = {
   slug: string;
