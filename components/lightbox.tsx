@@ -11,14 +11,16 @@ const SWIPE_PX = 50;
 type LightboxProps = {
   shots: Shot[];
   label: string;
+  // Shown above the caption when the page behind the viewer does not say what the pictures belong to.
+  title?: string;
   // The open shot, or null when the viewer is closed.
   index: number | null;
   onIndex: (index: number) => void;
   onClose: () => void;
 };
 
-// Shows a screenshot uncropped. Wide shots fit the window; tall ones keep a readable width and scroll.
-export function Lightbox({ shots, label, index, onIndex, onClose }: LightboxProps) {
+// Shows a picture uncropped. Wide shots fit the window; tall ones keep a readable width and scroll.
+export function Lightbox({ shots, label, title, index, onIndex, onClose }: LightboxProps) {
   const dialog = useRef<HTMLDialogElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const touch = useRef<{ x: number; y: number } | null>(null);
@@ -56,7 +58,7 @@ export function Lightbox({ shots, label, index, onIndex, onClose }: LightboxProp
   };
 
   return (
-    // Escape and the close button both end in the dialog's own close event, which also returns focus to the screenshot.
+    // Escape and the close button both end in the dialog's own close event, which also returns focus to the picture.
     <dialog ref={dialog} className="viewer" aria-label={label} onClose={onClose} onKeyDown={onKeyDown}>
       {shot && index !== null && (
         <>
@@ -74,7 +76,7 @@ export function Lightbox({ shots, label, index, onIndex, onClose }: LightboxProp
             ref={stage}
             className="viewer-stage"
             role="group"
-            aria-label="Screenshot"
+            aria-label="Picture"
             tabIndex={0}
             onClick={(e) => { if (e.target === e.currentTarget) dialog.current?.close(); }}
             onTouchStart={(e) => { touch.current = e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null; }}
@@ -92,7 +94,10 @@ export function Lightbox({ shots, label, index, onIndex, onClose }: LightboxProp
               style={{ "--shot-w": `${shot.width}px`, "--shot-ratio": shot.width / shot.height } as React.CSSProperties}
             />
           </div>
-          <p className="viewer-caption" aria-live="polite">{shot.alt}</p>
+          <div className="viewer-foot">
+            {title && <p className="viewer-title">{title}</p>}
+            <p aria-live="polite">{shot.alt}</p>
+          </div>
         </>
       )}
     </dialog>

@@ -6,8 +6,8 @@ import { LINKS_SECTION, SECTIONS } from "@/lib/data";
 const STOPS = [
   { id: "top", label: "Home", icon: "home" },
   { id: "about", label: "About", icon: "about" },
-  { id: "experience", label: "Experience", icon: "experience" },
   { id: "projects", label: "Projects", icon: "projects" },
+  { id: "experience", label: "Experience", icon: "experience" },
   { id: LINKS_SECTION.id, label: "Connect", icon: "links" },
 ] as const;
 

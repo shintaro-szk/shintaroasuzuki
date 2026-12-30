@@ -12,7 +12,7 @@ const NONE = 0.01;
 
 const ALLOWED = "(prefers-reduced-motion: no-preference) and (forced-colors: none)";
 const CONTROLS = "a, button, dialog";
-const READABLE = ["a", "button", "h1", "h2", "h3", "h4", "p", "dt", "dd", "time", "blockquote", "img", ".small", ".graph", ".graph-foot", ".skill", ".identity", ".tag", ".footer"].map((s) => `.page ${s}`).join();
+const READABLE = ["a", "button", "h1", "h2", "h3", "h4", "p", "dt", "dd", "time", "img", ".small", ".graph", ".graph-foot", ".event", ".identity", ".tag", ".footer"].map((s) => `.page ${s}`).join();
 const LOOK_AGAIN_MS = 1000; // How long the noted places of the texts are trusted
 
 type Place = { left: number; right: number; top: number; bottom: number }; // From the left of the grid and the top of the page

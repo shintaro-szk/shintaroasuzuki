@@ -2,18 +2,16 @@ import { Page } from "@/components/page";
 import { ProjectDetail } from "@/components/project-detail";
 import { ProjectSheet } from "@/components/project-sheet";
 import { About } from "@/components/sections/about";
-import { Blog } from "@/components/sections/blog";
 import { Education } from "@/components/sections/education";
+import { Events } from "@/components/sections/events";
 import { Experience } from "@/components/sections/experience";
+import { Hackathons } from "@/components/sections/hackathons";
+import { Highlights } from "@/components/sections/highlights";
 import { Home } from "@/components/sections/home";
-import { Honors } from "@/components/sections/honors";
 import { Licenses } from "@/components/sections/licenses";
 import { Links } from "@/components/sections/links";
+import { Posts } from "@/components/sections/posts";
 import { Projects } from "@/components/sections/projects";
-import { Publications } from "@/components/sections/publications";
-import { Recommendations } from "@/components/sections/recommendations";
-import { Services } from "@/components/sections/services";
-import { Skills } from "@/components/sections/skills";
 import { PROJECTS } from "@/lib/data";
 
 const SHEETS = PROJECTS.map((p) => ({ slug: p.slug, title: p.title, content: <ProjectDetail project={p} inSheet /> }));
@@ -25,16 +23,14 @@ export default function OnePage() {
       <Page>
         <Home />
         <About />
-        <Services />
-        <Blog />
+        <Posts />
+        <Events />
+        <Hackathons />
+        <Highlights />
+        <Projects />
+        <Licenses />
         <Experience />
         <Education />
-        <Licenses />
-        <Projects />
-        <Skills />
-        <Recommendations />
-        <Publications />
-        <Honors />
         <Links />
       </Page>
     </ProjectSheet>

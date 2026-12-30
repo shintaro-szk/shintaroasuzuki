@@ -1,15 +1,19 @@
 import Image from "next/image";
 import { Mark } from "@/components/mark";
+import { Value } from "@/components/slot";
 import { FACTS, HEADLINE, INTRO, NAME, TAGLINE, TAGS } from "@/lib/data";
+
+// Breaks only between the parts, so "Tech Community Leader" stays on one line.
+const ROLE = TAGLINE.split(" | ").map((part) => part.replaceAll(" ", "\u00a0")).join(" | ");
 
 export function Home() {
   return (
     <section id="home" className="hero stack gap-xl">
       <div className="identity">
-        <Image src="/avatar.jpg" alt="" width={64} height={64} className="avatar" preload />
+        <Image src="/portrait-small.jpg" alt="" width={440} height={440} sizes="112px" className="avatar" preload />
         <div>
           <p className="identity-name">{NAME}</p>
-          <p className="identity-role mono">{TAGLINE}</p>
+          <p className="identity-role mono">{ROLE}</p>
         </div>
       </div>
 
@@ -20,7 +24,7 @@ export function Home() {
 
       <div className="hero-middle">
         <div className="stack gap-xl">
-          <p className="lead">{INTRO}</p>
+          <p className="lead"><Value>{INTRO}</Value></p>
           <ul className="tags">
             {TAGS.map((t) => <li key={t.label} className={`tag tag-${t.tone} mono`}>{t.label}</li>)}
           </ul>

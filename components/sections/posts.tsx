@@ -4,14 +4,14 @@ import { Slot, Value } from "@/components/slot";
 import { POSTS } from "@/lib/data";
 import { formatDate } from "@/lib/dates";
 
-export function Blog() {
+export function Posts() {
   return (
-    <Section id="blog">
+    <Section id="posts">
       {POSTS.length > 0 ? (
         <ul>
           {POSTS.map((p) => (
             <li key={p.slug}>
-              <Link href={`/blog/${p.slug}`} className="row post-row tap">
+              <Link href={`/posts/${p.slug}`} className="row post-row tap">
                 <span className="row-body">
                   <time dateTime={p.date} className="small">{formatDate(p.date)}</time>
                   <span className="row-title">{p.title}</span>

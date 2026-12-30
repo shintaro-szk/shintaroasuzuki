@@ -12,9 +12,7 @@ export function Education() {
             <p className="small">Work from this time</p>
             <ul className="chips">
               {school.related.map((r) => (
-                <li key={r.href}>
-                  {r.href.startsWith("#") ? <a href={r.href} className="chip tap">{r.label}</a> : <ProjectLink href={r.href} className="chip tap">{r.label}</ProjectLink>}
-                </li>
+                <li key={r.href}><ProjectLink href={r.href} className="chip tap">{r.label}</ProjectLink></li>
               ))}
             </ul>
           </EntryRow>

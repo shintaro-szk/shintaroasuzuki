@@ -15,8 +15,7 @@ export const HEADLINE = {
   second: "and helping others do the same.",
 };
 
-export const INTRO =
-  "I am an IT student who learns by making things: a 3D library game, an operating systems simulator, a voice career coach. I also plan training at AWS Student User Group Philippines, co-run Listo, and lead technology at AWS Student Builder Group - Celestia.";
+export const INTRO = "[Short introduction: who you are, and what you are working on]";
 
 export const DESCRIPTION =
   "Portfolio of Shintaro A. Suzuki: projects, writing and links on AI, cloud and tech community work.";
@@ -36,8 +35,8 @@ export const FACTS = [
 ];
 
 export type IconName =
-  | "about" | "services" | "blog" | "experience" | "education" | "licenses"
-  | "projects" | "skills" | "recommendations" | "publications" | "honors"
+  | "about" | "posts" | "events" | "hackathons" | "highlights"
+  | "projects" | "licenses" | "experience" | "education"
   | "links" | "linktree" | "linkedin" | "github" | "facebook" | "instagram";
 
 export type Section = { id: string; label: string; icon: IconName; intro: string };
@@ -45,16 +44,14 @@ export type Section = { id: string; label: string; icon: IconName; intro: string
 // The menu, in order. The page shows its sections in the same order.
 export const SECTIONS: Section[] = [
   { id: "about", label: "About", icon: "about", intro: "Who I am, and what I am working on." },
-  { id: "services", label: "Services", icon: "services", intro: "What I can help you with." },
-  { id: "blog", label: "Blog", icon: "blog", intro: "Notes on what I am building and learning." },
+  { id: "posts", label: "Posts", icon: "posts", intro: "Notes on what I am building and learning." },
+  { id: "events", label: "Events & Community", icon: "events", intro: "Conferences, workshops and meetups I took part in." },
+  { id: "hackathons", label: "Hackathons", icon: "hackathons", intro: "What I built against the clock, and how it went." },
+  { id: "highlights", label: "Highlights", icon: "highlights", intro: "The moments that stand out so far." },
+  { id: "projects", label: "Projects", icon: "projects", intro: "What I have built so far, and the course work I keep in public." },
+  { id: "licenses", label: "Licenses & Certifications", icon: "licenses", intro: "Certificates and test results." },
   { id: "experience", label: "Experience & Organizations", icon: "experience", intro: "The teams I work with, and the groups I belong to." },
   { id: "education", label: "Education", icon: "education", intro: "Where I study, and what came out of it." },
-  { id: "licenses", label: "Licenses & Certifications", icon: "licenses", intro: "Certificates and test results." },
-  { id: "projects", label: "Projects", icon: "projects", intro: "What I have built so far, and the course work I keep in public." },
-  { id: "skills", label: "Skills", icon: "skills", intro: "What I work with, and where I used it." },
-  { id: "recommendations", label: "Recommendations", icon: "recommendations", intro: "What people I worked with say." },
-  { id: "publications", label: "Publications", icon: "publications", intro: "Research I took part in." },
-  { id: "honors", label: "Honors & Awards", icon: "honors", intro: "Competitions and recognition." },
 ];
 
 // The last section. The contact button leads here, so it is not in the menu list.
@@ -247,9 +244,9 @@ export function getProject(slug: string) {
 }
 
 export const ABOUT = [
-  "I am Shintaro, an IT student from Cavite, Philippines. I am learning AI and cloud by building things with them.",
-  "I am Regional Curriculum & Training Lead at AWS Student User Group Philippines, Co-Founder and COO of Listo, and CTO of AWS Student Builder Group - Celestia. I am also an AWS Certified AI Practitioner.",
-  "The other half is helping others do the same. Tech Library teaches IT topics through a game, and Deadlock Simulator shows a hard operating systems idea one step at a time.",
+  "[Who you are, and where you are from]",
+  "[What you do now: your roles and certificates]",
+  "[What you care about, and what comes next]",
 ];
 
 // Landscape files in public/about/. The page shows the profile photo until this has entries.
@@ -335,7 +332,6 @@ export const EDUCATION: (Entry & { related: { label: string; href: string }[] })
     period: "[years]",
     related: [
       { label: "Student Election System", href: "/projects/student-election-system" },
-      { label: "The published study", href: "#publications" },
     ],
   },
 ];
@@ -351,52 +347,60 @@ export const TEST_SCORES: Entry[] = [
   { title: "Microsoft Office Specialist: Excel (Microsoft 365 Apps)", place: "[score]", period: "Nov 2024" },
 ];
 
-export type Skill = {
-  name: string;
-  // The start of the name in a project's builtWith list, when it differs from the name.
-  as?: string;
-};
+export type CommunityEvent = { title: string; photos: Shot[] };
 
-// From the GitHub profile and the projects above.
-export const SKILLS: { group: string; items: Skill[] }[] = [
-  { group: "Languages", items: [{ name: "TypeScript" }, { name: "JavaScript" }, { name: "Python" }, { name: "Java" }, { name: "C#" }, { name: "HTML" }, { name: "CSS" }] },
-  { group: "Web", items: [{ name: "React" }, { name: "Next.js" }, { name: "Node.js" }, { name: "Tailwind CSS" }] },
-  { group: "Cloud and platforms", items: [{ name: "AWS" }, { name: ".NET" }, { name: "Unity" }] },
-  { group: "Tools", items: [{ name: "Git" }, { name: "GitHub" }, { name: "npm" }, { name: "VS Code" }, { name: "PyCharm" }, { name: "Eclipse" }, { name: "Photoshop" }, { name: "Notion" }] },
-  { group: "Learning now", items: [{ name: "C++" }, { name: "Linux" }] },
+// Newest first. The files of an event lie in public/events/, and its first photo is the cover.
+// An event without photos shows a piece of the banner.
+export const EVENTS: CommunityEvent[] = [
+  { title: "Café Notion Philippines", photos: [] },
+  { title: "AI & Blockchain Talks", photos: [] },
+  { title: "Successors' Bootcamp 2026", photos: [] },
+  { title: "bossROD Community Meetup 2026", photos: [] },
+  { title: "AWS Student Community Day Mega Manila 2026", photos: [] },
+  { title: "AWS Community Day Philippines 2026", photos: [] },
+  { title: "DLSU Hackercup 2026", photos: [] },
+  { title: "eGovHackathon 2026: Collaborative Solutions for a Better Philippines", photos: [] },
+  { title: "Good To Live Podcast Appearance", photos: [] },
+  { title: "Skill Builder Execution Workshop", photos: [] },
+  { title: "Celestial Effervescence: Serverless APIs with Lambda + API Gateway", photos: [] },
+  { title: "ACM TechSprint 2026: Asteria", photos: [] },
+  { title: "Café Cursor Manila", photos: [] },
+  { title: "Cursor Manila: Hack Sprint", photos: [] },
+  { title: "CodeKada: The Online Hackathon", photos: [] },
+  { title: "Celestial Supernova: Website Delivery with CloudFront", photos: [] },
+  { title: "OpenClaw Meetup Manila", photos: [] },
+  { title: "HERmazing Race: Run the World", photos: [] },
+  { title: "Breaking In, Building Forward", photos: [] },
+  { title: "Beyond the Clouds: The Future of Cloud Careers", photos: [] },
+  { title: "Alibaba Cloud Office Visitation", photos: [] },
+  { title: "Developer Camp Manila 2026", photos: [] },
+  { title: "Qwen Meetup Manila #1", photos: [] },
+  { title: "EmpowHER: Sketching Visions, Building Futures", photos: [] },
+  { title: "Kiro Night Workshop", photos: [] },
+  { title: "TaskCraft — Building Your First To-Do App", photos: [] },
+  { title: "Panpan's Treasure Map: Finding The Best Amazon Web Services", photos: [] },
+  { title: "AWS Student Community Day - Southfest", photos: [] },
+  { title: "Celestial AWS Workshop", photos: [] },
+  { title: "Voices of Balance", photos: [] },
+  { title: "AWS Innovation Cup 2025", photos: [] },
+  { title: "Meet Magento PH 2025: Adobe Commerce and Magento Open Source Conference", photos: [] },
 ];
 
-// "React" matches "React" and "React 19", not "React Speech Recognition".
-export function projectsUsing({ name, as = name }: Skill) {
-  const used = (item: string) => item === as || (item.startsWith(`${as} `) && /^[\d.]+$/.test(item.slice(as.length + 1)));
-  return PROJECTS.filter((p) => p.builtWith.some((g) => g.items.some(used)));
-}
+// Newest first
+export const HACKATHONS: Entry[] = [
+  "DLSU Hackercup 2026",
+  "eGovHackathon 2026: Collaborative Solutions for a Better Philippines",
+  "ACM TechSprint 2026: Asteria",
+  "Cursor Manila: Hack Sprint",
+  "CodeKada: The Online Hackathon",
+  "Developer Camp Manila 2026",
+  "AWS Innovation Cup 2025",
+].map((title) => ({ title, place: "[Your result]", period: "[date]", note: "[What you built, and with whom]" }));
 
-export const SERVICES = Array.from({ length: 3 }, () => ({
-  title: "[Service name]",
-  note: "[What you do, who it is for, and what they get]",
+export const HIGHLIGHTS = Array.from({ length: 3 }, () => ({
+  title: "[Highlight]",
+  note: "[What happened, and why it matters]",
 }));
-
-export const RECOMMENDATIONS = Array.from({ length: 2 }, () => ({
-  quote: "[What they said about working with you]",
-  name: "[Name]",
-  role: "[Their role, and how you worked together]",
-}));
-
-export const PUBLICATIONS = [
-  {
-    title: "Developing a Student Election System for Basic Education Students at St. Dominic College of Asia",
-    place: "St. Dominic College of Asia",
-    period: "Apr 2025",
-    summary: "The study developed a student election system prototype and evaluated it.",
-    link: "[Link to the paper]",
-    project: "student-election-system",
-  },
-];
-
-export const HONORS: Entry[] = [
-  { title: "DevCamp Champion", place: "[Organizer]", period: "[date]", note: "[What you built, and with whom]" },
-];
 
 export type Post = {
   slug: string;
