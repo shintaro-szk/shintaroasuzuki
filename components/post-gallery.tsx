@@ -24,7 +24,7 @@ export function PostGallery({ posts }: { posts: PostCard[] }) {
           <SheetLink href={href} className="card tap">
             <div className="card-media">
               {cover ? (
-                <Cover shot={cover} sizes="(max-width: 673px) 86vw, (max-width: 1100px) 45vw, 340px" isNear={isNear} focus={focus} />
+                <Cover shot={cover} sizes="(max-width: 723px) 86vw, (max-width: 1100px) 45vw, 340px" isNear={isNear} focus={focus} />
               ) : (
                 <Blank at={i} />
               )}

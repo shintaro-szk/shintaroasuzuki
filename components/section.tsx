@@ -1,7 +1,7 @@
 import { Icons } from "@/components/icons";
 import { getSection } from "@/lib/site";
 
-// One part of the page. Its icon is a chip on the circuit line: components/circuit.tsx leads the line through every .chip-stop.
+// One part of the page. Its icon is a chip in the lane beside the content, where components/circuit.tsx draws the circuit line.
 export function Section({ id, children }: { id: string; children: React.ReactNode }) {
   const { label, intro, icon } = getSection(id);
   const Icon = Icons[icon];

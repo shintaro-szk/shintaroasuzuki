@@ -1,4 +1,4 @@
-import { album, shot } from "@/lib/album";
+import { album, foldersIn, shot } from "@/lib/album";
 import { GITHUB_URL, HANDLE, type IconName } from "@/lib/site";
 
 // All text and links on the site live here, except the name and the menu (see lib/site.ts).
@@ -302,48 +302,6 @@ export const LICENSES: Entry[] = [
 export const TEST_SCORES: Entry[] = [
   { title: "Test of English for International Communication (TOEIC)", place: "[score]", period: "May 2025" },
   { title: "Microsoft Office Specialist: Excel (Microsoft 365 Apps)", place: "[score]", period: "Nov 2024" },
-];
-
-export type CommunityEvent = { title: string; photos: Shot[] };
-
-// The photos of an event lie in public/events/, in a folder of its own. The first one is the cover.
-// Without a folder, the event shows a piece of the banner.
-const event = (title: string, folder?: string): CommunityEvent => ({ title, photos: folder ? album(`events/${folder}`, title) : [] });
-
-// Newest first
-export const EVENTS: CommunityEvent[] = [
-  event("Café Notion Philippines"),
-  event("AI & Blockchain Talks"),
-  event("Successors' Bootcamp 2026"),
-  event("bossROD Community Meetup 2026"),
-  event("AWS Student Community Day Mega Manila 2026"),
-  event("AWS Community Day Philippines 2026"),
-  event("DLSU Hackercup 2026"),
-  event("eGovHackathon 2026: Collaborative Solutions for a Better Philippines"),
-  event("Good To Live Podcast Appearance"),
-  event("Skill Builder Execution Workshop"),
-  event("Celestial Effervescence: Serverless APIs with Lambda + API Gateway"),
-  event("ACM TechSprint 2026: Asteria"),
-  event("Café Cursor Manila"),
-  event("Cursor Manila: Hack Sprint"),
-  event("CodeKada: The Online Hackathon"),
-  event("Celestial Supernova: Website Delivery with CloudFront"),
-  event("OpenClaw Meetup Manila"),
-  event("HERmazing Race: Run the World"),
-  event("Breaking In, Building Forward"),
-  event("Beyond the Clouds: The Future of Cloud Careers"),
-  event("Alibaba Cloud Office Visitation"),
-  event("Developer Camp Manila 2026"),
-  event("Qwen Meetup Manila #1"),
-  event("EmpowHER: Sketching Visions, Building Futures"),
-  event("Kiro Night Workshop"),
-  event("TaskCraft — Building Your First To-Do App"),
-  event("Panpan's Treasure Map: Finding The Best Amazon Web Services"),
-  event("AWS Student Community Day - Southfest"),
-  event("Celestial AWS Workshop"),
-  event("Voices of Balance"),
-  event("AWS Innovation Cup 2025"),
-  event("Meet Magento PH 2025: Adobe Commerce and Magento Open Source Conference"),
 ];
 
 // Newest first
@@ -769,3 +727,65 @@ export const LINKS: SocialLink[] = [
   { label: "Facebook", handle: "shintaro.szk", href: "https://www.facebook.com/shintaro.szk", icon: "facebook" },
   { label: "Instagram", handle: "shintaro.szk", href: "https://instagram.com/shintaro.szk", icon: "instagram" },
 ];
+
+export type CommunityEvent = {
+  title: string;
+  photos: Shot[];
+  // The part of the cover that the tile keeps in view, as in object-position.
+  focus?: string;
+};
+
+// "Kiro Night Workshop" has its photos in public/events/kiro-night-workshop/. The first one, 01, is the cover.
+// So new photos only need the folder and `npm run media`. Nothing changes here.
+const folderOf = (title: string) => title.normalize("NFD").replace(/[\u0300-\u036f']/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+const EVENT_FOLDERS = foldersIn("events");
+
+// `more` are pictures that are already on the site. They follow the photos of the folder. Without any, the tile only shows its name.
+function event(title: string, more: Shot[] = [], focus?: string): CommunityEvent {
+  const folder = folderOf(title);
+  const own = EVENT_FOLDERS.includes(folder) ? album(`events/${folder}`, title) : [];
+  return { title, photos: [...own, ...more], focus: own.length > 0 ? undefined : focus };
+}
+
+const fromPost = (slug: string) => POSTS.find((p) => p.slug === slug)?.media ?? [];
+const fromStories = (...numbers: string[]) => numbers.flatMap((n) => HIGHLIGHTS.filter((s) => s.src.startsWith(`/highlights/${n}.`)));
+
+// Newest first
+export const EVENTS: CommunityEvent[] = [
+  event("Café Notion Philippines", fromPost("cafe-notion-philippines")),
+  event("AI & Blockchain Talks"),
+  event("Successors' Bootcamp 2026"),
+  event("bossROD Community Meetup 2026", fromPost("bossrod-community-meetup-2026"), "50% 90%"),
+  event("AWS Student Community Day Mega Manila 2026", fromStories("38")),
+  event("AWS Community Day Philippines 2026", fromPost("aws-community-day-philippines-2026")),
+  event("DLSU Hackercup 2026", fromStories("31")),
+  event("eGovHackathon 2026: Collaborative Solutions for a Better Philippines", fromStories("30")),
+  event("Good To Live Podcast Appearance", fromStories("32", "29"), "50% 0%"),
+  event("Skill Builder Execution Workshop", fromStories("28"), "50% 0%"),
+  event("Celestial Effervescence: Serverless APIs with Lambda + API Gateway", fromStories("27")),
+  event("ACM TechSprint 2026: Asteria", fromStories("26", "25")),
+  event("Café Cursor Manila", fromStories("21", "22")),
+  event("Cursor Manila: Hack Sprint", fromStories("19"), "50% 100%"),
+  event("CodeKada: The Online Hackathon"),
+  event("Celestial Supernova: Website Delivery with CloudFront"),
+  event("OpenClaw Meetup Manila", fromStories("15"), "50% 100%"),
+  event("HERmazing Race: Run the World"),
+  event("Breaking In, Building Forward"),
+  event("Beyond the Clouds: The Future of Cloud Careers", fromStories("10")),
+  event("Alibaba Cloud Office Visitation", fromStories("09"), "50% 8%"),
+  event("Developer Camp Manila 2026", fromStories("04"), "50% 0%"),
+  event("Qwen Meetup Manila #1", fromStories("03"), "50% 0%"),
+  event("EmpowHER: Sketching Visions, Building Futures", fromStories("01"), "50% 0%"),
+  event("Kiro Night Workshop"),
+  event("TaskCraft — Building Your First To-Do App"),
+  event("Panpan's Treasure Map: Finding The Best Amazon Web Services"),
+  event("AWS Student Community Day - Southfest"),
+  event("Celestial AWS Workshop"),
+  event("Voices of Balance"),
+  event("AWS Innovation Cup 2025"),
+  event("Meet Magento PH 2025: Adobe Commerce and Magento Open Source Conference", fromPost("meet-magento-ph-2025")),
+];
+
+// A folder with a typing mistake would silently show nowhere.
+const lost = EVENT_FOLDERS.filter((folder) => !EVENTS.some((e) => folderOf(e.title) === folder));
+if (lost.length > 0) throw new Error(`No event in lib/data.ts has the folder public/events/${lost[0]}/.`);

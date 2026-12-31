@@ -3,7 +3,7 @@ import { IBM_Plex_Mono, Inter } from "next/font/google";
 import { Cursor } from "@/components/cursor";
 import { Shell } from "@/components/shell";
 import { DESCRIPTION } from "@/lib/data";
-import { NAME, PLACES, SITE_URL } from "@/lib/site";
+import { HOME, NAME, PLACES, SITE_URL } from "@/lib/site";
 import "./globals.css";
 
 const sans = Inter({ subsets: ["latin"], variable: "--font-sans" });
@@ -26,8 +26,9 @@ export const viewport: Viewport = { themeColor: "#111013", viewportFit: "cover" 
 const HEAD_SCRIPT = `(function(){var d=document.documentElement,p=location.pathname.slice(1),h=location.hash.slice(1),all=${JSON.stringify(PLACES)};if(!p&&(h==="links"||all.indexOf(h)>-1))location.replace("/"+h);if(all.indexOf(p)>0)d.setAttribute("data-start",p);try{if(localStorage.getItem("theme")==="light")d.setAttribute("data-theme","light");if(!sessionStorage.getItem("intro")){sessionStorage.setItem("intro","1");if(!p||p===all[0])d.setAttribute("data-intro","")}}catch(e){}})()`;
 
 // Runs when the whole page is there, still before the first paint of the content. After a reload, the browser returns to the old spot by itself.
+// Home is the exception: it always opens at the very top.
 // Once the fonts are in, texts can be a little higher or lower, so it aligns once more if the visitor has not moved.
-const START_SCRIPT = `(function(){var d=document.documentElement,s=document.getElementById(d.getAttribute("data-start")),n=performance.getEntriesByType("navigation")[0];d.removeAttribute("data-start");if(!s||(n&&n.type!=="navigate"))return;s.scrollIntoView({behavior:"instant"});var y=scrollY;document.fonts.ready.then(function(){if(scrollY===y)s.scrollIntoView({behavior:"instant"})})})()`;
+const START_SCRIPT = `(function(){var d=document.documentElement,s=document.getElementById(d.getAttribute("data-start")),n=performance.getEntriesByType("navigation")[0];d.removeAttribute("data-start");if(!s&&n&&n.type==="reload"&&(location.pathname==="/"||location.pathname==="/"+${JSON.stringify(HOME)})){history.scrollRestoration="manual";scrollTo({top:0,behavior:"instant"});addEventListener("load",function(){setTimeout(function(){history.scrollRestoration="auto"})})}if(!s||(n&&n.type!=="navigate"))return;s.scrollIntoView({behavior:"instant"});var y=scrollY;document.fonts.ready.then(function(){if(scrollY===y)s.scrollIntoView({behavior:"instant"})})})()`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

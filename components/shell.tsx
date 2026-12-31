@@ -237,7 +237,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
   return (
     <div className="shell">
       <a href="#content" className="skip-link" onClick={skip}>Skip to content</a>
-      <GridLights section={active} />
+      <GridLights />
 
       <aside ref={panel} id="panel" className={`panel${open ? " is-open" : ""}`} aria-label="Site menu" tabIndex={-1}>
         <div className="panel-scroll">

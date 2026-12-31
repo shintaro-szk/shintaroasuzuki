@@ -12,7 +12,7 @@
   --white: #ffffff;
 
   /* Panel: the same in both themes */
-  --panel-line: #322f37;
+
   --panel-text: var(--ivory);
   --panel-muted: #a9a5a1;
   --panel-hover: rgb(244 241 236 / 0.09);
@@ -43,7 +43,6 @@
   --lit: inset 0 1px 0 rgb(244 241 236 / 0.1);
   --lift: 0 1px 2px rgb(0 0 0 / 0.35), 0 18px 34px -16px rgb(0 0 0 / 0.7);
   --lift-high: 0 2px 4px rgb(0 0 0 / 0.35), 0 30px 50px -18px rgb(0 0 0 / 0.85);
-  --shine: rgb(244 241 236 / 0.13);
   --red-face: linear-gradient(180deg, #c5343a, #a92429);
   --red-lit: inset 0 1px 0 rgb(255 255 255 / 0.24);
   --glass: linear-gradient(to bottom, rgb(32 30 36 / 0.8) 440px, rgb(32 30 36 / 0.44) 580px);
@@ -51,14 +50,9 @@
   --glass-edge: rgb(244 241 236 / 0.13);
   --blur: blur(18px) saturate(1.5);
 
-  /* The wall of tiles (lib/tiles.ts). These are its colors in full light. The veil lies over it, except where the light is. */
-  --tile-face: rgb(244 241 236 / 0.11);
-  --tile-edge: rgb(244 241 236 / 0.38);
-  --tile-red: rgb(183 40 46 / 0.42);
-  --tile-steel: rgb(44 75 97 / 0.62);
-  --tile-glow: rgb(123 168 196 / 0.08);
-  --tile-line: rgb(123 168 196 / 0.5);
-  --veil: rgb(17 16 19 / 0.32);
+  /* The wall of tiles (lib/tiles.ts) */
+  --tile-face: rgb(244 241 236 / 0.055);
+  --tile-edge: rgb(244 241 236 / 0.2);
   --panel-tiles: none;
 
   /* Drawn parts: the circuit line, the chips on it, the large logo and the empty templates */
@@ -78,6 +72,10 @@
   --panel-w: 254px;
   --col: 1040px;
   --measure: 640px;
+  /* The lane beside the content, where the circuit line runs through the chips: distance to the content, chip, distance to the edge */
+  --lane-gap: clamp(24px, 3.4vw - 12px, 36px);
+  --chip: clamp(48px, 4.6vw, 64px);
+  --lane-edge: clamp(16px, 1.7vw, 24px);
   --radius: 10px;
   --radius-card: 16px;
   --radius-window: 20px;
@@ -101,7 +99,7 @@
   --rule: #858083; /* As strong against this page as the rule of the dark theme is against its own */
   --line: #cfcac3;
   --headline: var(--akane);
-  --accent-text: color-mix(in srgb, var(--akane) 90%, var(--lacquer)); /* Small red text stays readable where the light passes */
+  --accent-text: color-mix(in srgb, var(--akane) 90%, var(--lacquer)); /* Small red text stays readable on the tiles */
   --link: var(--steel);
   --data-0: #dfdad2;
   --data-1: #b4c4cf;
@@ -112,16 +110,10 @@
   --lit: inset 0 1px 0 #ffffff;
   --lift: 0 1px 2px rgb(17 16 19 / 0.07), 0 16px 30px -16px rgb(17 16 19 / 0.28);
   --lift-high: 0 2px 4px rgb(17 16 19 / 0.08), 0 28px 44px -18px rgb(17 16 19 / 0.36);
-  --shine: rgb(255 255 255 / 0.4);
   --glass: rgb(26 24 29 / 0.95);
   --glass-bar: rgb(24 22 27 / 0.93);
-  --tile-face: rgb(255 255 255 / 0.95);
-  --tile-edge: rgb(17 16 19 / 0.25);
-  --tile-red: rgb(183 40 46 / 0.17);
-  --tile-steel: rgb(44 75 97 / 0.18);
-  --tile-glow: rgb(255 255 255 / 0.4);
-  --tile-line: rgb(44 75 97 / 0.62);
-  --veil: rgb(244 241 236 / 0.34);
+  --tile-face: rgb(255 255 255 / 0.7);
+  --tile-edge: rgb(17 16 19 / 0.15);
   --panel-tiles: url("/tiles.svg");
   --trace: color-mix(in srgb, var(--line), var(--rule) 60%);
   --chip-off: #8f8b88;
@@ -218,7 +210,7 @@ button:disabled { cursor: not-allowed; }
 .wall { background: url("/tiles.svg") 0 0 / calc(var(--cell) * 6); }
 .square { position: absolute; left: 0; top: 0; width: var(--cell); height: var(--cell); }
 .square::before { content: ""; position: absolute; inset: 3.4%; border-radius: 14%; }
-.square-solid::before { background: var(--red-face); box-shadow: var(--red-lit), 0 0 calc(var(--cell) * 0.7) rgb(183 40 46 / 0.55); }
+.square-solid::before { background: var(--red-face); box-shadow: var(--red-lit); }
 .square-open::before { border: 1.5px solid var(--akane); }
 
 /* The red pill marks the current section and glides to the next one. --row comes from components/shell.tsx. */
@@ -227,7 +219,7 @@ button:disabled { cursor: not-allowed; }
   transform: translateY(calc(var(--row) * var(--cell)));
   transition: transform 560ms var(--spring), opacity var(--quick) ease-out;
 }
-.walker::before, .dock-walker::before { content: ""; position: absolute; inset: var(--pill, 3px 8px); border-radius: 12px; background: var(--red-face); box-shadow: var(--red-lit), 0 6px 18px -4px rgb(183 40 46 / 0.6); }
+.walker::before, .dock-walker::before { content: ""; position: absolute; inset: var(--pill, 3px 8px); border-radius: 12px; background: var(--red-face); box-shadow: var(--red-lit); }
 .walker.is-in { opacity: 0; }
 
 /* Logo. The A's right leg lies on top of the S and only shows while the A is lit. */
@@ -254,7 +246,7 @@ button:disabled { cursor: not-allowed; }
 .panel-place .mono { font-size: 12px; color: var(--panel-muted); }
 
 /* Contact button. Red in both themes, so it stands apart from the light page beside it. */
-.connect { position: relative; display: flex; align-items: center; height: 42px; overflow: hidden; border-radius: 13px; background: var(--red-face); color: var(--white); font-size: 14px; font-weight: 600; box-shadow: var(--red-lit), 0 10px 24px -8px rgb(183 40 46 / 0.6); transition: transform var(--fast) var(--soft); }
+.connect { position: relative; display: flex; align-items: center; height: 42px; overflow: hidden; border-radius: 13px; background: var(--red-face); color: var(--white); font-size: 14px; font-weight: 600; box-shadow: var(--red-lit); transition: transform var(--fast) var(--soft); }
 .connect-fill { position: absolute; inset: 0; background: #8f1c21; opacity: 0; transition: opacity var(--quick) ease-out; }
 .connect-icon { position: relative; flex: none; width: 34px; height: 42px; margin-left: -1px; display: grid; place-items: center; overflow: hidden; }
 .connect-icon svg { grid-area: 1 / 1; transition: transform var(--settle) var(--soft); }
@@ -277,24 +269,15 @@ button:disabled { cursor: not-allowed; }
 .icon-moon, :root[data-theme="light"] .icon-sun { display: none; }
 
 .panel:focus { outline: none; }
-.topbar, .dock, .scrim, .progress { display: none; }
+.topbar, .dock, .scrim { display: none; }
 
 .main { position: relative; isolation: isolate; flex: 1; min-width: 0; display: flex; flex-direction: column; }
-/* The wall of tiles behind everything. It stays put while the page scrolls. components/grid-lights.tsx draws it and moves the light. */
+/* The wall of tiles behind everything. It stays put while the page scrolls. components/grid-lights.tsx draws it. */
 .lights { position: fixed; inset: 0 0 auto; height: 100lvh; overflow: hidden; pointer-events: none; }
 .lights-tiles, .lights-sparks { position: absolute; inset: 0; width: 100%; height: 100%; }
 .lights-tiles { opacity: 0; transition: opacity 900ms ease-out; }
-.is-there .lights-tiles, :root[data-intro] .lights-tiles { opacity: 1; }
-.lights-veil { position: absolute; max-width: none; will-change: transform; }
+.is-there .lights-tiles { opacity: 1; }
 .lights-sparks { visibility: hidden; }
-/* A light on its way along a line: bright at the head, with a tail that fades. lib/motion.ts moves it. */
-.run { position: absolute; left: 0; top: 0; width: 0; height: 0; opacity: 0; color: var(--link); will-change: transform; }
-.run.is-red { color: var(--headline); }
-.run::before { content: ""; position: absolute; left: -34px; top: -1px; width: 38px; height: 2px; border-radius: 1px; background: linear-gradient(to right, transparent, currentColor 80%); }
-.run::before, .run::after { transition: opacity 1500ms ease-out; }
-.is-resting .run::before, .is-resting .run::after, .run.is-resting::before, .run.is-resting::after { opacity: 0; }
-.run::after { content: ""; position: absolute; left: -7px; top: -9px; width: 18px; height: 18px; background: radial-gradient(closest-side, currentColor, transparent); opacity: 0.5; }
-
 /* The circuit line. components/circuit.tsx measures the page and draws it. .is-live means that the box rides it. */
 .circuit { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
 .circuit svg { position: absolute; top: 0; overflow: visible; fill: none; stroke-width: 1.5; stroke-linejoin: round; }
@@ -304,20 +287,15 @@ button:disabled { cursor: not-allowed; }
 .circuit.is-live .circuit-view { visibility: visible; }
 .circuit-past { position: absolute; inset: 0 0 50%; overflow: hidden; }
 .circuit-past svg { stroke: var(--akane); will-change: transform; }
-.circuit-glow { stroke-width: 7; stroke-opacity: 0.2; }
-.circuit-box { position: absolute; left: 0; top: 50%; width: 14px; height: 14px; margin: -7px; border-radius: 4px; background: var(--red-face); box-shadow: var(--red-lit), 0 0 0 4px var(--bg), 0 0 0 5.5px var(--akane), 0 0 26px 6px rgb(183 40 46 / 0.45); will-change: transform; }
+.circuit-box { position: absolute; left: 0; top: 50%; width: 14px; height: 14px; margin: -7px; border-radius: 4px; background: var(--red-face); box-shadow: var(--red-lit), 0 0 0 4px var(--bg), 0 0 0 5.5px var(--akane); will-change: transform; }
 
-/* A section's chip on that line. It lights up as the box passes behind it. */
-.chip-stop { position: relative; flex: none; width: 88px; height: 88px; margin-right: 16px; display: grid; place-items: center; border-radius: 24px; background: var(--face); color: var(--chip-off); border: 1px solid var(--line); box-shadow: var(--lit), var(--lift); }
-.chip-stop svg { width: 38px; height: 38px; stroke-width: 1; }
-.chip-stop::before, .chip-stop::after { content: ""; position: absolute; left: 50%; width: 10px; height: 4px; margin-left: -5px; border-radius: 2px; background: var(--chip-off); }
-.chip-stop::before { top: -4px; }
-.chip-stop::after { bottom: -4px; }
-.chip-lit { position: absolute; inset: -1px; display: grid; place-items: center; border-radius: inherit; background: radial-gradient(90% 90% at 50% 115%, rgb(183 40 46 / 0.55), transparent), var(--face); color: var(--ink); border: 1px solid var(--akane); box-shadow: var(--lit), 0 0 34px -4px rgb(183 40 46 / 0.55); }
+/* A section's chip on that line, in the lane beside the content. It turns red as the box passes behind it. */
+.chip-stop { position: absolute; top: 0; right: calc(-1 * (var(--lane-gap) + var(--chip))); width: var(--chip); height: var(--chip); display: grid; place-items: center; border-radius: 28%; background: var(--face); color: var(--chip-off); border: 1px solid var(--line); box-shadow: var(--lit), var(--lift); }
+.chip-stop svg { width: 44%; height: 44%; stroke-width: 1.2; }
+.chip-lit { position: absolute; inset: -1px; display: grid; place-items: center; border-radius: inherit; background: var(--face); color: var(--headline); border: 1px solid var(--akane); }
 
-/* The logo on its side, large, where that line begins. Its stage is a box of its own on small screens only. */
-.stage { display: contents; }
-.mark { display: none; position: relative; }
+/* The logo on its side, where that line begins. */
+.mark { flex: none; position: relative; width: 132px; height: 88px; }
 .mark svg { display: block; width: 100%; height: 100%; overflow: visible; }
 .mark-lit { stop-color: var(--mark-lit); }
 .mark-mid { stop-color: var(--mark-mid); }
@@ -326,11 +304,14 @@ button:disabled { cursor: not-allowed; }
 .mark-body path, .mark-loop { vector-effect: non-scaling-stroke; }
 .mark-loop { fill: none; stroke: var(--mark-loop); stroke-width: 1.5px; }
 .mark-boxes { fill: var(--akane); }
-/* As wide as the logo, so the light can move in shares of it. */
-.mark .run { left: 50%; top: 50%; width: 100%; height: auto; aspect-ratio: 1; transform-origin: 0 0; }
+/* The light on its way: bright at the head, with a tail that fades. As wide as the logo, so lib/motion.ts can move it in shares of that. */
+.run { position: absolute; left: 50%; top: 50%; width: 100%; aspect-ratio: 1; opacity: 0; color: var(--headline); transform-origin: 0 0; }
+.run::before { content: ""; position: absolute; left: -10%; top: -1px; width: 11%; height: 2px; border-radius: 1px; background: linear-gradient(to right, transparent, currentColor 80%); }
 
 .main-inner { flex: 1; display: flex; justify-content: center; padding: 56px clamp(32px, 4.5vw, 64px) 72px; }
-.main-inner.is-home { padding-top: 88px; }
+/* The content and the lane stand in the middle together. */
+.main-inner.is-home { padding: 88px var(--lane-edge) 72px clamp(24px, 4vw - 14px, 48px); }
+.is-home .page { margin-right: calc(var(--lane-gap) + var(--chip)); }
 
 /* The column is a container, so the blocks inside it respond to the room they have, not to the screen. */
 .page { width: 100%; max-width: var(--col); container: page / inline-size; display: flex; flex-direction: column; gap: 88px; }
@@ -340,7 +321,7 @@ button:disabled { cursor: not-allowed; }
 /* An address such as /about starts at its section. Until it is there, nothing shows (see START_SCRIPT in app/layout.tsx). */
 :root[data-start] .main-inner { visibility: hidden; }
 .section { display: flex; flex-direction: column; gap: 48px; scroll-margin-top: 44px; }
-.section-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; }
+.section-top { position: relative; min-height: var(--chip); }
 /* On a very tall window the last section still gets high enough to count as the current one. */
 #connect { min-height: calc(100dvh - 520px); }
 
@@ -355,6 +336,8 @@ button:disabled { cursor: not-allowed; }
 .small { font-size: 14px; color: var(--muted); }
 .link { color: var(--link); font-weight: 500; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
 .link:hover { text-decoration-thickness: 2px; }
+/* Inside a text, this makes the area to tap taller without moving the lines apart. */
+.link:not(.link-alone) { padding-block: 13px; }
 .link-alone { display: inline-flex; align-items: center; min-height: 44px; }
 
 .stack { display: flex; flex-direction: column; }
@@ -377,7 +360,7 @@ button:disabled { cursor: not-allowed; }
 .tags { display: flex; flex-wrap: wrap; gap: 8px; }
 .tag {
   padding: 8px 14px; border-radius: 99px; color: var(--ivory); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.16);
-  font-size: 13px; line-height: 1.3; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase;
+  font-size: 13px; line-height: 1.3; font-weight: 500;
 }
 .tag-steel { background: var(--steel); }
 .tag-urushi { background: #302d36; }
@@ -409,13 +392,11 @@ button:disabled { cursor: not-allowed; }
 .cards > li:first-child { grid-column: 1 / -1; }
 .card { display: flex; flex-direction: column; height: 100%; overflow: hidden; background: var(--face); border: 1px solid var(--line); border-radius: var(--radius-card); box-shadow: var(--lit), var(--lift); }
 .card.tap::before { display: none; }
-/* Polished: what can be opened comes a little closer, and a shine passes over it once. */
+/* What can be opened comes a little closer. */
 .card, .event, .story { transition: transform var(--settle) var(--soft), box-shadow var(--settle) var(--soft); }
-.card::after, .event-media::after, .story::after { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(105deg, transparent 36%, var(--shine) 50%, transparent 64%); transform: translateX(-100%); pointer-events: none; }
 @media (hover: hover) {
   .card:hover, .story:hover, button.event:hover { transform: translateY(-4px); }
   .card:hover { box-shadow: var(--lit), var(--lift-high); }
-  .card:hover::after, .event:hover .event-media::after, .story:hover::after { transform: translateX(100%); transition: transform 900ms var(--soft); }
 }
 :is(.card, .story, button.event):active { transform: scale(0.985); }
 .card-media { position: relative; overflow: hidden; aspect-ratio: 16 / 9; background: var(--lacquer); container-type: inline-size; }
@@ -441,8 +422,6 @@ button:disabled { cursor: not-allowed; }
 .blank { position: absolute; inset: 0; --cell: calc(100cqi / 12); }
 .blank::after { --corner: rgb(169 165 161 / 0.7); inset: 14px; }
 .blank { --x: 5; --y: 2; }
-/* A light in the corner, and a line that leaves the open square. */
-.blank::before { content: ""; position: absolute; inset: 0; background: radial-gradient(70% 90% at calc((var(--x) + 1) * 100% / 12) calc((var(--y) + 1) * 100% / 8), rgb(123 168 196 / 0.2), transparent), linear-gradient(#456a83, #456a83) calc((var(--x) + 1.5) * var(--cell) - 0.75px) calc((var(--y) + 2) * var(--cell)) / 1.5px 100% no-repeat; }
 .blank .square-solid { transform: translate(calc(var(--cell) * var(--x)), calc(var(--cell) * var(--y))); }
 .blank .square-open { transform: translate(calc(var(--cell) * (var(--x) + 1)), calc(var(--cell) * (var(--y) + 1))); }
 
@@ -532,7 +511,7 @@ button.row { width: 100%; text-align: left; }
 }
 
 .btn { transition: color var(--fast) ease-out, transform var(--fast) var(--soft); }
-.btn-main { background: var(--red-face); border-color: transparent; background-clip: border-box; box-shadow: var(--red-lit), 0 10px 24px -8px rgb(183 40 46 / 0.6); color: var(--white); --hover: #8f1c21; }
+.btn-main { background: var(--red-face); border-color: transparent; background-clip: border-box; box-shadow: var(--red-lit); color: var(--white); --hover: #8f1c21; }
 .actions { display: flex; flex-wrap: wrap; gap: 12px; }
 
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -594,7 +573,7 @@ button.row { width: 100%; text-align: left; }
 .stop { position: relative; display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 4px 72px; padding-bottom: 44px; }
 .stop:last-child { padding-bottom: 8px; }
 .stop::before { content: ""; position: absolute; z-index: 1; left: calc(var(--line-x) - 6px); top: 5px; width: 13px; height: 13px; border-radius: 4px; background: var(--bg); border: 1.5px solid var(--akane); }
-.stop.is-current::before { background: var(--red-face); box-shadow: var(--red-lit), 0 0 16px 1px rgb(183 40 46 / 0.6); }
+.stop.is-current::before { background: var(--red-face); box-shadow: var(--red-lit); }
 .stop-period { font-size: 14px; line-height: 24px; color: var(--muted); }
 .stop-main { max-width: var(--measure); }
 .stop-note { margin-top: 10px; font-size: 15px; line-height: 1.6; color: var(--body); }
@@ -731,7 +710,7 @@ button.row { width: 100%; text-align: left; }
 .viewer-shot { display: grid; width: min(100%, var(--shot-w), 100cqh * var(--shot-ratio)); background: var(--urushi); }
 .viewer-shot.is-tall { width: min(100%, var(--shot-w)); }
 /* The copy from the page lies below. The original fades in on top of it. */
-.viewer-shot img { grid-area: 1 / 1; width: 100%; height: auto; aspect-ratio: var(--shot-ratio); }
+.viewer-shot > * { grid-area: 1 / 1; width: 100%; height: auto; aspect-ratio: var(--shot-ratio); }
 .viewer-shot img:last-child { opacity: 0; transition: opacity var(--quick) ease-out; }
 .viewer-shot img.is-there { opacity: 1; }
 .viewer-foot { flex: none; padding: 16px 24px 24px; font-size: 15px; text-align: center; text-wrap: balance; }
@@ -766,8 +745,8 @@ button.row { width: 100%; text-align: left; }
 .footer-top { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-right: -12px; padding: 0 12px; border-radius: var(--radius); }
 
 /* ---------- width of the content column ---------- */
-@container page (min-width: 880px) {
-  .mark { display: block; flex: none; width: 336px; height: 224px; overflow: visible; }
+@container page (min-width: 800px) {
+  .mark { width: 336px; height: 224px; }
 }
 @container page (max-width: 800px) {
   .split { grid-template-columns: minmax(0, 1fr); }
@@ -776,7 +755,6 @@ button.row { width: 100%; text-align: left; }
   .slot { min-height: 0; }
 }
 @container page (max-width: 620px) {
-  .chip-stop { display: none; }
   .is-whole .shot { aspect-ratio: var(--frame); }
   .cards { grid-template-columns: minmax(0, 1fr); }
   .cards > li:first-child .card-title { font-size: 20px; }
@@ -814,11 +792,18 @@ button.row { width: 100%; text-align: left; }
   .pager a + a { border-left: 0; border-top: 1px solid var(--line); }
 }
 
+/* Narrow windows and tablets: a narrower lane, so that two cards still fit beside each other. */
+@media (max-width: 1023px) {
+  :root { --lane-gap: 16px; --chip: 44px; --lane-edge: 14px; }
+  .main-inner.is-home { padding-left: 20px; }
+}
+
 /* ---------- phones and tablets ---------- */
 /* The sidebar lies down: it becomes a dock of glass at the bottom, and the full menu opens above it. */
 @media (max-width: 900px) {
   :root {
     --dock: 60px;
+    --dock-menu: 62px;
     --top: 52px;
     --side-gap: 10px;
     --safe-b: env(safe-area-inset-bottom, 0px);
@@ -833,18 +818,19 @@ button.row { width: 100%; text-align: left; }
   html:has(.panel.is-open) { overflow: hidden; }
   .shell { flex-direction: column; }
 
-  /* Here the text takes the whole width, so the small lights always pass behind it. */
-  .lights:not(.is-resting) .run::before { opacity: 0.55; }
-  .lights:not(.is-resting) .run::after { opacity: 0.25; }
-
   .dock {
-    position: fixed; inset: auto calc(var(--side-gap) + var(--safe-r)) var(--dock-gap) calc(var(--side-gap) + var(--safe-l)); z-index: 31; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr));
-    height: var(--dock); max-width: 560px; margin: 0 auto; padding: 0 4px; border: 1px solid var(--glass-edge); border-radius: 22px;
+    position: fixed; inset: auto calc(var(--side-gap) + var(--safe-r)) var(--dock-gap) calc(var(--side-gap) + var(--safe-l)); z-index: 31; display: flex; container: dock / inline-size;
+    height: var(--dock); max-width: 800px; margin: 0 auto; padding: 0 4px; border: 1px solid var(--glass-edge); border-radius: 22px;
     background: var(--glass-bar); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); color: var(--panel-text);
     box-shadow: inset 0 1px 0 rgb(244 241 236 / 0.14), 0 18px 40px -12px rgb(0 0 0 / 0.7); view-transition-name: dock;
   }
   .dock :focus-visible { outline-color: var(--ivory); outline-offset: -6px; border-radius: 18px; }
-  /* --at comes from components/dock.tsx. */
+  /* The sections stand in a row to swipe. Half a section is cut off at its end, which says that the row goes on.
+     --at comes from components/dock.tsx. */
+  .dock-row { --shown: 4.5; position: relative; flex: 1; min-width: 0; display: grid; grid-auto-flow: column; grid-auto-columns: calc((100cqi - var(--dock-menu)) / var(--shown)); overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; mask-image: linear-gradient(to left, transparent, #000 18px); }
+  .dock-menu { flex: none; width: var(--dock-menu); isolation: isolate; }
+  .dock-menu::before { content: ""; position: absolute; z-index: -1; inset: 5px 1px; border-radius: 17px; background: var(--red-face); box-shadow: var(--red-lit); opacity: 0; transition: opacity var(--quick) ease-out; }
+  .dock-menu.is-lit::before { opacity: 1; }
   .dock-walker { --pill: 5px 1px; position: absolute; grid-area: 1 / 1 / 2 / 2; inset: 0; transform: translateX(calc(var(--at) * 100%)); transition: transform 560ms var(--spring), opacity var(--quick) ease-out; }
   .dock-walker::before { border-radius: 17px; }
   .dock-walker.is-in { opacity: 0; }
@@ -873,6 +859,7 @@ button.row { width: 100%; text-align: left; }
   .panel nav li:last-child:nth-child(odd) { grid-column: 1 / -1; }
   .walker { width: calc(var(--pair-span) * 50cqi); transform: translate(calc(var(--pair-col) * 50cqi), calc(var(--pair-row) * var(--cell))); transition: transform 560ms var(--spring), width var(--settle) var(--soft), opacity var(--quick) ease-out; }
   .panel-foot { padding: 2px 9px 4px; }
+  .connect, .connect-icon { height: 44px; }
   .panel-place { padding: 10px 8px 8px; }
   .panel-place > div { flex: 1; display: flex; justify-content: space-between; align-items: center; }
   .scrim { display: block; position: fixed; inset: 0; z-index: 20; width: 100%; background: var(--scrim); animation: appear var(--quick) ease-out; }
@@ -894,16 +881,11 @@ button.row { width: 100%; text-align: left; }
   /* The page fades out behind the dock. */
   .main::after { content: ""; position: fixed; z-index: 5; inset: auto 0 0; height: calc(var(--dock-top) + 20px); background: linear-gradient(to top, var(--bg) 12%, transparent); pointer-events: none; }
   .main-inner { --gutter: max(clamp(16px, 4vw, 32px), var(--safe-l), var(--safe-r)); padding: 40px var(--gutter) 48px; }
-  .main-inner.is-home { padding-top: 0; }
+  .main-inner.is-home { padding: 40px calc(var(--lane-edge) + var(--safe-r)) 48px var(--gutter); }
   .page { gap: 80px; }
   .page > main { gap: 40px; }
   .is-home .page > main { gap: 80px; }
   .section { gap: 34px; scroll-margin-top: 16px; }
-
-  /* The large logo opens the page. */
-  .hero-middle { display: contents; }
-  .stage { order: -1; display: grid; place-items: center; height: calc(var(--cell) * 5); }
-  .stage .mark { display: block; width: calc(var(--cell) * 6); height: calc(var(--cell) * 4); }
 
   .sheet-box { inset: 0; }
   .sheet-surface { border: 0; border-radius: 0; }
@@ -911,28 +893,30 @@ button.row { width: 100%; text-align: left; }
 }
 
 /* Phones: one column, 620px at most, which is where the blocks above also change to their narrow form. */
-@media (max-width: 673px) {
-  .main-inner { --gutter: max(20px, 50vw - 310px); padding-top: 24px; }
-  .page { gap: 56px; }
+@media (max-width: 723px) {
+  /* The line runs in the margin, so the content only gives up a little of its width. The chips reach over its edge, beside the titles. */
+  :root { --lane-gap: -6px; --chip: 36px; --lane-edge: max(6px, 50vw - 328px); }
+  .main-inner { --gutter: max(18px, 50vw - 328px, var(--safe-l)); padding-top: 24px; }
+  .main-inner.is-home { padding-top: 24px; }
+  .page { max-width: 620px; gap: 56px; }
   .page > main { gap: 32px; }
   .is-home .page > main { gap: 60px; }
   .section { gap: 26px; scroll-margin-top: 8px; }
   .hero.gap-xl, .hero .gap-xl { gap: 28px; }
 
-  /* No line in the margin: it lies under the top bar. */
-  .circuit { display: none; }
+  /* The logo stands beside the tags, and the text above them takes the whole width. */
+  .hero-middle { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 24px 12px; }
+  .hero-middle > .stack { display: contents; }
+  .hero-middle .lead { grid-column: 1 / -1; }
+  .mark { width: 108px; height: 72px; }
+  .circuit-box { width: 12px; height: 12px; margin: -6px; box-shadow: var(--red-lit), 0 0 0 3px var(--bg), 0 0 0 4.5px var(--akane); }
 
   .display { font-size: clamp(31px, 9.2vw, 44px); }
   .title { font-size: 28px; }
   .lead { font-size: 16px; line-height: 1.6; }
 
-  /* The chip stands in front of the title. */
-  .section-top { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 14px; }
-  .section-top > .stack { display: contents; }
-  .section-top .lead { grid-column: 1 / -1; }
-  .chip-stop { order: -1; display: grid; width: 46px; height: 46px; margin: 0; border-radius: 14px; }
-  .chip-stop svg { width: 22px; height: 22px; stroke-width: 1.4; }
-  .chip-stop::before, .chip-stop::after { display: none; }
+  .section-top .title { padding-right: 14px; }
+  .footer-top { margin-right: 0; }
 
   /* The role first, who it is for below it. */
   .fact, .fact:first-child { position: relative; flex-direction: column-reverse; justify-content: flex-end; align-items: stretch; gap: 1px; padding: 12px 0 12px 22px; border-top: 1px solid var(--line); }
@@ -940,15 +924,15 @@ button.row { width: 100%; text-align: left; }
 
   .swipe-box { display: flex; flex-direction: column; gap: 14px; }
   .swipe {
-    display: flex; gap: 12px; margin: -4px calc(var(--gutter) * -1) -20px; padding: 4px var(--gutter) 20px;
-    overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-inline: var(--gutter); scrollbar-width: none;
+    display: flex; gap: 12px; margin: -4px 0 -20px calc(var(--gutter) * -1); padding: 4px 0 20px var(--gutter);
+    overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-left: var(--gutter); scrollbar-width: none;
   }
   .swipe > li { flex: 0 0 86%; min-width: 0; scroll-snap-align: start; }
-  /* The next page peeks in, which says that the row goes on. */
-  .gallery { margin: -8px calc(var(--gutter) * -1) -24px; padding: 8px var(--gutter) 24px; scroll-padding-inline: var(--gutter); }
-  .events { grid-auto-columns: calc((100% - var(--gap) - 20px) / 2); }
+  /* The next page peeks in, which says that the row goes on. It ends before the line. */
+  .gallery { margin: -8px 0 -24px calc(var(--gutter) * -1); padding: 8px 0 24px var(--gutter); scroll-padding-inline: var(--gutter) 0; }
+  .events { grid-auto-columns: calc((100% - 2 * var(--gap) - 24px) / 2); }
   .posts { grid-auto-columns: 86%; }
-  .stories { grid-auto-columns: calc((100% - 2 * var(--gap) - 12px) / 3); }
+  .stories { grid-auto-columns: calc((100% - 3 * var(--gap) - 18px) / 3); }
   /* Two lines: what there is on the first, the buttons on the second. */
   .gallery + .carousel-foot { display: grid; grid-template-columns: 1fr auto; gap: 8px 16px; align-items: center; }
   .gallery + .carousel-foot > :is(.carousel-caption, .carousel-count) { padding-top: 0; }
@@ -991,19 +975,18 @@ button.row { width: 100%; text-align: left; }
 @media (max-width: 359px) {
   :root { --side-gap: 6px; }
   .panel { --cell: 44px; }
-  .dock-item { font-size: 9.5px; letter-spacing: -0.03em; }
   .nav-link { padding-right: 0; font-size: 12px; letter-spacing: -0.01em; }
   .nav-icon { margin-right: 8px; }
 }
 
-/* The circuit line of a phone. Only with scroll timelines: without them it could not say where the visitor is. */
-@media (max-width: 673px) and (prefers-reduced-motion: no-preference) {
-  @supports (animation-timeline: scroll()) {
-    .progress { display: block; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; container-type: inline-size; }
-    .progress-past { height: 100%; background: var(--akane); transform-origin: 0 0; }
-    .progress-box { position: absolute; left: 0; top: -4px; width: 10px; height: 10px; border-radius: 3px; background: var(--akane); box-shadow: 0 0 0 2px var(--lacquer), 0 0 12px 2px rgb(183 40 46 / 0.7); }
-  }
-}
+/* How many sections the bar shows at once. From 820px on, all of them fit. */
+@container dock (max-width: 319px) { .dock-row { --shown: 3.5; } }
+@container dock (min-width: 390px) { .dock-row { --shown: 5.5; } }
+@container dock (min-width: 470px) { .dock-row { --shown: 6.5; } }
+@container dock (min-width: 540px) { .dock-row { --shown: 7.5; } }
+@container dock (min-width: 620px) { .dock-row { --shown: 8.5; } }
+@container dock (min-width: 700px) { .dock-row { --shown: 9.5; } }
+@container dock (min-width: 780px) { .dock-row { --shown: 11; mask-image: none; } }
 
 /* ---------- motion ---------- */
 @keyframes appear { from { opacity: 0; } }
@@ -1013,8 +996,6 @@ button.row { width: 100%; text-align: left; }
 @keyframes settle { from { opacity: 0.01; transform: translateY(36px); } }
 @keyframes leave { from { opacity: 1; } to { opacity: 0; transform: translateY(-10px); } }
 @keyframes arrive { from { opacity: 0; transform: translateY(10px); } }
-@keyframes fill { from { transform: scaleX(0); } }
-@keyframes along { to { transform: translateX(calc(100cqi - 10px)); } }
 @keyframes draw { from { transform: scaleY(0); } }
 @keyframes wipe {
   from { clip-path: inset(0 100% 0 0); }
@@ -1044,19 +1025,10 @@ button.row { width: 100%; text-align: left; }
   @supports (animation-timeline: view()) {
     .timeline::after { animation: draw linear both; animation-timeline: view(); animation-range: cover 4% cover 50%; }
     .chip-lit { animation: appear linear both; animation-timeline: view(); animation-range: cover 44% cover 52%; }
-    .section-top > .stack, .about, .gallery, .entry, .stop, .cards > li, .project-row, .graph-body, .tiles > li {
-      animation: settle var(--soft) both; animation-timeline: view(); animation-range: cover 0% cover 26%;
-    }
-    /* On phones a row arrives as a whole: its items lie in a scroller of their own. */
-    @media (max-width: 673px) {
-      .swipe > li { animation: none; }
-      .section-top, .swipe { animation: settle var(--soft) both; animation-timeline: view(); animation-range: cover 0% cover 26%; }
-    }
+    .section-top > .stack { animation: settle var(--soft) both; animation-timeline: view(); animation-range: cover 0% cover 26%; }
     /* The name is already large at the start of the page. It moves into the bar as it scrolls out of sight. */
-    .topbar-place.is-start { animation: appear linear both; animation-timeline: scroll(root); animation-range: 220px 300px; }
+    .topbar-place.is-start { animation: appear linear both; animation-timeline: scroll(root); animation-range: 60px 130px; }
     .sheet-bar::before, .sheet-name { animation: appear-in linear both; animation-timeline: scroll(nearest); animation-range: 56px 116px; }
-    .progress-past { animation: fill linear both; animation-timeline: scroll(root); }
-    .progress-box { animation: along linear both; animation-timeline: scroll(root); }
   }
 }
 

@@ -1,6 +1,6 @@
 import type { Shot } from "@/lib/data";
 
-export const photoCount = (n: number) => `${n} ${n === 1 ? "photo" : "photos"}`;
+const photoCount = (n: number) => `${n} ${n === 1 ? "photo" : "photos"}`;
 
 // "19 photos", or "Video + 4 photos".
 export function mediaLabel(shots: Shot[]) {

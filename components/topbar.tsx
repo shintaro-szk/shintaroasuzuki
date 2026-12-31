@@ -18,15 +18,13 @@ function Place({ text, atTop }: { text: string; atTop: boolean }) {
 
 type TopbarProps = { isHome: boolean; atTop: boolean; place: string; onNavigate: () => void };
 
-// The bar of small screens. The line below it is the circuit line on its side: on a phone the red box rides it
-// from left to right while the page scrolls (see .progress in globals.css).
+// The bar of small screens.
 export function Topbar({ isHome, atTop, place, onNavigate }: TopbarProps) {
   return (
     <header className="topbar">
       <SectionLink id="home" isHome={isHome} active={atTop} onClick={onNavigate} className="home-link topbar-logo" label={`${NAME}, start of the page`}><Logo /></SectionLink>
       <Place text={place} atTop={atTop} />
       <ThemeToggle />
-      {isHome && <div className="progress" aria-hidden="true"><div className="progress-past" /><div className="progress-box" /></div>}
     </header>
   );
 }

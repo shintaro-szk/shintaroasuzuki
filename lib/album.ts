@@ -12,6 +12,9 @@ export function shot(src: string, alt: string): Shot {
   return { src, alt, width, height, video: SIZES[video] && video };
 }
 
+// The names of the folders inside a folder of public/ that hold pictures.
+export const foldersIn = (folder: string) => [...new Set(Object.keys(SIZES).filter((name) => name.startsWith(`/${folder}/`)).map((name) => name.split("/")[2]))];
+
 // All pictures and videos of a folder in public/, in the order of their names: 01, 02 and so on.
 // `words` says what each one shows, or what the whole folder is about.
 export function album(folder: string, words: string | string[]): Shot[] {

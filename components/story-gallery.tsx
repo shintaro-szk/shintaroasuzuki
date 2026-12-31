@@ -7,7 +7,7 @@ import { Icons } from "@/components/icons";
 import { Lightbox } from "@/components/lightbox";
 import type { Shot } from "@/lib/data";
 
-const TILE = "(max-width: 673px) 33vw, 200px";
+const TILE = "(max-width: 723px) 33vw, 200px";
 const tileSizes = () => TILE;
 
 // All stories in one row of tall tiles. Each one opens in the viewer, which leafs through all of them.

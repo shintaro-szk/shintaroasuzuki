@@ -15,7 +15,7 @@ export const Icons = {
   licenses: () => <Glyph><path d="M9 11.5H2.5V3h13v5M5.5 6h6M5.5 8.5h2.5M11 10h4v3.5h-4zM11.5 13.5V16l1.5-1 1.5 1v-2.5" /></Glyph>,
   projects: () => <Glyph><path d="M3 3h7v7H3zM10 10h5v5h-5z" /></Glyph>,
   events: () => <Glyph><path d="M2.5 4.5h13V15h-13zM2.5 8h13M6 2.5v3.3M12 2.5v3.3M6 11.5h2.5" /></Glyph>,
-  hackathons: () => <Glyph><path d="M10.5 2.5L4 10h4.5L7.5 15.5 14 8H9.5z" /></Glyph>,
+  hackathons: () => <Glyph><path d="M9 5a5.2 5.2 0 1 0 0 10.4A5.2 5.2 0 0 0 9 5zM9 5V2.4M7 2.4h4M9 7.8v2.6M13.4 5.2l.9-.9" /></Glyph>,
   highlights: () => <Glyph><path d="M9 2.6l1.9 4.1 4.5.5-3.3 3.1.9 4.4L9 12.5l-4 2.2.9-4.4-3.3-3.1 4.5-.5z" /></Glyph>,
   links: () => <Glyph><path d="M3 3h5v5H3zM10 10h5v5h-5zM8 5.5h4.5V10M10 12.5H5.5V8" /></Glyph>,
   linktree: () => <Glyph><path d="M9 2v14M4 4.5l5 5 5-5M3 9.5h12" /></Glyph>,

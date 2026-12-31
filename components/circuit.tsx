@@ -9,48 +9,26 @@ type Point = [x: number, y: number];
 type ScrollTimelineClass = new (options: { source: Element }) => AnimationTimeline;
 const scrollTimeline = () => (window as unknown as { ScrollTimeline?: ScrollTimelineClass }).ScrollTimeline;
 
-const EDGE = 34; // Largest distance between the text column and the line
 const PAD = 12; // Room around the line inside its picture
 const FADE = 60; // The box appears over this many pixels when the line starts below the middle of the window
 
 const toPath = (points: Point[]) => `M${points.map(([x, y]) => `${x} ${y}`).join("L")}`;
 
-// The way of the line through the page, in pixels from the top left of .main. It always goes down, straight or at 45 degrees like the logo,
-// so for every height there is exactly one place on it. That is what lets the box ride it by moving sideways only.
+// The way of the line through the page, in pixels from the top left of .main: from the large logo at 45 degrees into the lane beside the content,
+// and there straight down through the chips. It never goes up, so the box can ride it by moving sideways only.
 function route(main: HTMLElement, half: number, height: number): Point[] | null {
-  const page = main.querySelector(".page");
-  if (!page) return null;
-  const origin = main.getBoundingClientRect();
-  const column = page.getBoundingClientRect().right - origin.left;
-  const rail = Math.round(column + Math.min((origin.width - column) / 2, EDGE));
-  const points: Point[] = [];
-
-  // It begins on the right end of the large logo and leaves it for the margin.
   const mark = main.querySelector(".mark")?.getBoundingClientRect();
-  if (mark?.width) {
-    const unit = mark.width / 24;
-    const x = mark.left - origin.left + mark.width / 2;
-    const y = mark.top - origin.top + mark.height / 2;
-    const end = x + 9.8 * unit;
-    points.push([x + 7 * unit, y - 6 * unit], [end, y - 3.2 * unit], [end, y + 3.2 * unit], [rail, y + 3.2 * unit + rail - end]);
-  } else {
-    points.push([rail, half]);
-  }
-
-  for (const chip of main.querySelectorAll(".chip-stop")) {
-    const box = chip.getBoundingClientRect();
-    if (!box.width) continue;
-    const x = box.left - origin.left + box.width / 2;
-    const top = box.top - origin.top;
-    const bottom = top + box.height;
-    const aside = rail - x;
-    if (top - aside < points[points.length - 1][1]) continue;
-    points.push([rail, top - aside], [x, top], [x, bottom], [rail, bottom + aside]);
-  }
-
-  const last = points[points.length - 1][1];
-  points.push([rail, Math.max(last + 1, height - half)]);
-  return points.map(([x, y]) => [Math.round(x), Math.round(y)]);
+  const chip = main.querySelector(".chip-stop")?.getBoundingClientRect();
+  if (!mark || !chip) return null;
+  const origin = main.getBoundingClientRect();
+  const rail = chip.left - origin.left + chip.width / 2;
+  const unit = mark.width / 24;
+  const x = mark.left - origin.left + mark.width / 2;
+  const y = mark.top - origin.top + mark.height / 2;
+  const end = x + 9.8 * unit;
+  const start = y + 3.2 * unit + rail - end;
+  const points: Point[] = [[x + 7 * unit, y - 6 * unit], [end, y - 3.2 * unit], [end, y + 3.2 * unit], [rail, start], [rail, Math.max(start + 1, height - half)]];
+  return points.map(([px, py]) => [Math.round(px), Math.round(py)]);
 }
 
 // Where the box is sideways for each step of the scroll. The box stays at the middle of the window.
@@ -87,15 +65,14 @@ function startCircuit(root: HTMLElement) {
     const points = route(main, half, height);
     motions.forEach((m) => m.cancel());
     motions = [];
-    // On phones the line lies under the top bar instead (see components/topbar.tsx).
-    if (!points || range <= 0 || !root.getClientRects().length) return;
+    if (!points || range <= 0) return;
 
     const left = Math.min(...points.map(([x]) => x)) - PAD;
     const width = Math.max(...points.map(([x]) => x)) + PAD - left;
     for (const svg of [line, past]) {
       svg.setAttribute("viewBox", `${left} 0 ${width} ${height}`);
       svg.style.cssText = `left:${left}px;width:${width}px;height:${height}px`;
-      svg.querySelectorAll("path").forEach((path) => path.setAttribute("d", toPath(points)));
+      svg.querySelector("path")!.setAttribute("d", toPath(points));
     }
     const [endX, endY] = points[points.length - 1];
     line.querySelector("rect")!.setAttribute("transform", `translate(${endX} ${endY})`);
@@ -129,7 +106,7 @@ function startCircuit(root: HTMLElement) {
   };
 }
 
-// One line from the large logo down to the links, past the chip of every section. The red box rides it at the middle of the window,
+// One line from the large logo down to the links, through the chip of every section. The red box rides it at the middle of the window,
 // and the line is red above it. Decoration only: without scroll timelines, or with reduced motion, it is a finished line.
 export function Circuit() {
   const root = useRef<HTMLDivElement>(null);
@@ -138,7 +115,7 @@ export function Circuit() {
     <div ref={root} className="circuit" aria-hidden="true">
       <svg><path /><rect x="-8" y="-8" width="16" height="16" /></svg>
       <div className="circuit-view">
-        <div className="circuit-past"><svg><path className="circuit-glow" /><path /></svg></div>
+        <div className="circuit-past"><svg><path /></svg></div>
         <div className="circuit-box" />
       </div>
     </div>

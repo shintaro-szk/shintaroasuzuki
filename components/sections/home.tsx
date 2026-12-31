@@ -27,7 +27,7 @@ export function Home() {
         <div className="stack gap-xl">
           <p className="lead"><Value>{INTRO}</Value></p>
           <ul className="tags">
-            {TAGS.map((t) => <li key={t.label} className={`tag tag-${t.tone} mono`}>{t.label}</li>)}
+            {TAGS.map((t) => <li key={t.label} className={`tag tag-${t.tone}`}>{t.label}</li>)}
           </ul>
         </div>
         <Mark />

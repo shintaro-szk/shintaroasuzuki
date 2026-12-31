@@ -22,7 +22,7 @@ const FULL_WIDTH = "(max-width: 900px) 100vw, 1040px";
 // The width a picture really gets in a frame that shows all of it. The frame is 16:9. On phones it has the shape `frame` (.is-whole in globals.css).
 function sizesIn(frame: number, shot: Shot) {
   const share = (shape: number) => Math.min(1, ratioOf(shot) / shape);
-  return `(max-width: 673px) ${Math.round(share(frame) * 100)}vw, ${Math.round(share(16 / 9) * 1040)}px`;
+  return `(max-width: 723px) ${Math.round(share(frame) * 100)}vw, ${Math.round(share(16 / 9) * 1040)}px`;
 }
 
 export function Carousel({ shots, label, isWhole = false }: CarouselProps) {
