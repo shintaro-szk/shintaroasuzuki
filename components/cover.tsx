@@ -19,6 +19,11 @@ export function Cover({ shot, sizes, isNear, focus }: CoverProps) {
   const [isThere, setIsThere] = useState(false);
   const isLeftToBrowser = isNear === undefined;
   if (isNear && !isWanted) setIsWanted(true);
-  if (!isWanted && !isLeftToBrowser) return null;
-  return <Image src={shot.src} alt="" width={shot.width} height={shot.height} sizes={sizes} loading={isLeftToBrowser ? "lazy" : "eager"} onLoad={() => setIsThere(true)} className={`cover${isThere ? " is-there" : ""}`} style={{ objectPosition: focus }} />;
+  return (
+    <span className="cover-box">
+      {(isWanted || isLeftToBrowser) && (
+        <Image src={shot.src} alt="" width={shot.width} height={shot.height} sizes={sizes} loading={isLeftToBrowser ? "lazy" : "eager"} onLoad={() => setIsThere(true)} className={`cover${isThere ? " is-there" : ""}`} style={{ objectPosition: focus }} />
+      )}
+    </span>
+  );
 }

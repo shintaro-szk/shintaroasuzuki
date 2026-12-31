@@ -58,7 +58,10 @@ function ride(points: Point[], half: number, range: number): Keyframe[] {
   const frames: Keyframe[] = [];
   const add = (x: number, y: number, opacity: number) => frames.push({ offset: Math.min(1, Math.max(0, (y - half) / range)), transform: `translateX(${x}px)`, opacity });
   const first = points[0];
-  if (first[1] > half) add(first[0], Math.max(half, first[1] - FADE), 0);
+  if (first[1] > half) {
+    add(first[0], half, 0);
+    add(first[0], Math.max(half, first[1] - FADE), 0);
+  }
   points.forEach(([x, y], i) => {
     if (y >= half) return add(x, y, 1);
     const [nextX, nextY] = points[i + 1] ?? [x, y];
@@ -92,7 +95,7 @@ function startCircuit(root: HTMLElement) {
     for (const svg of [line, past]) {
       svg.setAttribute("viewBox", `${left} 0 ${width} ${height}`);
       svg.style.cssText = `left:${left}px;width:${width}px;height:${height}px`;
-      svg.querySelector("path")!.setAttribute("d", toPath(points));
+      svg.querySelectorAll("path").forEach((path) => path.setAttribute("d", toPath(points)));
     }
     const [endX, endY] = points[points.length - 1];
     line.querySelector("rect")!.setAttribute("transform", `translate(${endX} ${endY})`);
@@ -135,7 +138,7 @@ export function Circuit() {
     <div ref={root} className="circuit" aria-hidden="true">
       <svg><path /><rect x="-8" y="-8" width="16" height="16" /></svg>
       <div className="circuit-view">
-        <div className="circuit-past"><svg><path /></svg></div>
+        <div className="circuit-past"><svg><path className="circuit-glow" /><path /></svg></div>
         <div className="circuit-box" />
       </div>
     </div>

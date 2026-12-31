@@ -192,9 +192,10 @@ export function SheetHost({ sheets, children }: { sheets: Sheet[]; children: Rea
           <>
             <div ref={scrim} className="sheet-scrim" onClick={close} />
             <div className="sheet-box">
-              <div ref={surface} className="sheet-surface corners" />
+              <div ref={surface} className="sheet-surface" />
               <div ref={body} className="sheet-body">
                 <div className="sheet-bar">
+                  <span className="sheet-name" aria-hidden="true">{sheet.title}</span>
                   <button type="button" className="icon-btn tap" onClick={close} aria-label="Close"><Icons.close /></button>
                 </div>
                 <div key={sheet.href} className="sheet-page">{sheet.content}</div>

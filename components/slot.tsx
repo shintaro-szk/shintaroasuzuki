@@ -8,5 +8,5 @@ export function Value({ children }: { children: string }) {
 
 // A place kept free for something that is not there yet.
 export function Slot({ children, className = "" }: { children: React.ReactNode; className?: string }) {
-  return <div className={`slot corners ${className}`}>{children}</div>;
+  return <div className={`slot ${className}`}>{children}</div>;
 }

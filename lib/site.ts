@@ -15,6 +15,8 @@ export type IconName =
   | "projects" | "licenses" | "experience" | "education"
   | "links" | "linktree" | "linkedin" | "github" | "facebook" | "instagram";
 
+export const HOME = "home"; // The top of the page
+
 export type Section = { id: string; label: string; icon: IconName; intro: string };
 
 // The menu, in order. The page shows its sections in the same order. The id is also the address: "about" is /about.

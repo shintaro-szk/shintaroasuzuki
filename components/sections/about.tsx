@@ -13,7 +13,7 @@ export function About() {
         {ABOUT_PHOTOS.length > 0 ? (
           <Carousel shots={ABOUT_PHOTOS} label="Photos" />
         ) : (
-          <div className="portrait corners"><Image src="/portrait.png" alt={`Portrait of ${NAME}`} width={820} height={820} sizes="(max-width: 599px) 100vw, 400px" /></div>
+          <div className="portrait"><Image src="/portrait.png" alt={`Portrait of ${NAME}`} width={820} height={820} sizes="(max-width: 599px) 100vw, 400px" /></div>
         )}
         <div className="stack gap-l">
           {ABOUT.map((p) => <p key={p} className="lead"><Value>{p}</Value></p>)}

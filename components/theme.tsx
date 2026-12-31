@@ -17,7 +17,7 @@ const isDark = () => document.documentElement.dataset.theme !== "light";
 let wipe: ViewTransition | undefined;
 let chosen: "dark" | "light" | undefined; // Set from the click until the wipe ends. The page itself changes a moment after the click.
 
-// The new theme glides across the page, starting at the edge of the sidebar.
+// The new theme glides across the page from the left. The sidebar looks the same in both.
 function applyTheme(next: "dark" | "light") {
   const root = document.documentElement;
   const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -26,12 +26,10 @@ function applyTheme(next: "dark" | "light") {
     return;
   }
 
-  const from = Math.max(0, document.querySelector(".main")?.getBoundingClientRect().left ?? 0);
   const current = document.startViewTransition(() => {
     root.dataset.theme = next;
     // Set together with the theme, so the browser goes through the styles of the page once and not twice.
     root.dataset.wipe = "";
-    root.style.setProperty("--wipe-from", `${from}px`);
     root.style.setProperty("--wipe-time", `${WIPE_MS}ms`);
   });
   wipe = current;

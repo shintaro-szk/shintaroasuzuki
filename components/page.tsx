@@ -36,7 +36,7 @@ export function PageHeader({ title, intro, back }: PageHeaderProps) {
 // An empty picture, drawn as a piece of the banner.
 export function Frame({ children }: { children: React.ReactNode }) {
   return (
-    <div className="frame grid-lines corners">
+    <div className="frame wall corners">
       <div className="square square-solid" aria-hidden="true" />
       <div className="square square-open" aria-hidden="true" />
       {children}

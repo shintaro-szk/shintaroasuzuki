@@ -15,9 +15,9 @@ export const metadata: Metadata = {
   description: DESCRIPTION,
 };
 
-// Matches --sumi in globals.css: the browser bar on phones continues the top bar, which is dark in both themes.
+// Matches --lacquer in globals.css: the browser bar on phones continues the top bar, which is dark in both themes.
 // "cover" lets the dock reach the very edge of a phone. It keeps clear of the home bar itself (see --safe-b in globals.css).
-export const viewport: Viewport = { themeColor: "#121214", viewportFit: "cover" };
+export const viewport: Viewport = { themeColor: "#111013", viewportFit: "cover" };
 
 // Runs before the first paint. The site is dark unless the visitor chose light before.
 // The opening on Home plays once per visit (see data-intro in globals.css).

@@ -4,7 +4,7 @@ import { GITHUB_URL, HANDLE, type IconName } from "@/lib/site";
 // All text and links on the site live here, except the name and the menu (see lib/site.ts).
 // A value in [square brackets] is a blank that Shintaro still has to fill in.
 
-// The two lines of the LinkedIn banner. The second line is vermilion.
+// The two lines of the LinkedIn banner. The second line is red.
 export const HEADLINE = {
   first: "Learning AI and cloud by building,",
   second: "and helping others do the same.",
@@ -15,12 +15,12 @@ export const INTRO = "[Short introduction: who you are, and what you are working
 export const DESCRIPTION =
   "Portfolio of Shintaro A. Suzuki: projects, writing and links on AI, cloud and tech community work.";
 
-export type Tag = { label: string; tone: "petrol" | "charcoal" };
+export type Tag = { label: string; tone: "steel" | "urushi" };
 
 export const TAGS: Tag[] = [
-  { label: "AI", tone: "petrol" },
-  { label: "Cloud", tone: "petrol" },
-  { label: "Tech Community Leader", tone: "charcoal" },
+  { label: "AI", tone: "steel" },
+  { label: "Cloud", tone: "steel" },
+  { label: "Tech Community Leader", tone: "urushi" },
 ];
 
 export const FACTS = [

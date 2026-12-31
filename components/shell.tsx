@@ -11,9 +11,8 @@ import { Logo } from "@/components/logo";
 import { SectionLink } from "@/components/section-link";
 import { ThemeToggle } from "@/components/theme";
 import { Topbar } from "@/components/topbar";
-import { LINKS_SECTION, LOCATION, NAME, PLACES, SECTIONS, TIMEZONE } from "@/lib/site";
+import { HOME, LINKS_SECTION, LOCATION, NAME, PLACES, SECTIONS, TIMEZONE } from "@/lib/site";
 
-const HOME = "home";
 const ONE_PAGE = "(one)"; // The folder of the page with all sections, in app/
 const REST_MS = 500; // A pause this long means the glide is over. A busy computer can pause for a moment on the way.
 const NOTE_MS = 150; // The address waits until the page has been still for this long. A new address costs the browser a frame or two, which shows while scrolling.
@@ -176,11 +175,12 @@ export function Shell({ children }: { children: React.ReactNode }) {
   const panel = useRef<HTMLElement>(null);
   // A project's own page belongs to Projects.
   const current = active ?? pathname.split("/")[1];
-  // The red square. Row 0 is the logo and the row after the last item is the contact button. It is out of sight on both.
+  // The red pill. Row 0 is the logo and the row after the last item is the contact button. It is out of sight on both.
   const last = SECTIONS.length + 1;
   const row = current === LINKS_SECTION.id ? last : SECTIONS.findIndex((s) => s.id === current) + 1;
-  // On small screens the items stand in two columns.
-  const square = { "--row": row, "--pair-col": (row - 1) % 2, "--pair-row": Math.floor((row - 1) / 2) } as React.CSSProperties;
+  // On small screens the items stand in two columns. The last one can have its row to itself.
+  const isAlone = row === SECTIONS.length && row % 2 === 1;
+  const spot = { "--row": row, "--pair-col": (row - 1) % 2, "--pair-row": Math.floor((row - 1) / 2), "--pair-span": isAlone ? 2 : 1 } as React.CSSProperties;
   const place = [...SECTIONS, LINKS_SECTION].find((s) => s.id === current)?.label ?? NAME;
 
   // Its links close the menu, and so do the back and forward buttons.
@@ -237,11 +237,12 @@ export function Shell({ children }: { children: React.ReactNode }) {
   return (
     <div className="shell">
       <a href="#content" className="skip-link" onClick={skip}>Skip to content</a>
+      <GridLights section={active} />
 
       <aside ref={panel} id="panel" className={`panel${open ? " is-open" : ""}`} aria-label="Site menu" tabIndex={-1}>
         <div className="panel-scroll">
-          <div className="panel-grid grid-lines">
-            <div className={`walker${row === 0 || row === last ? " is-in" : ""}`} style={square} aria-hidden="true" />
+          <div className="panel-grid">
+            <div className={`walker${row === 0 || row === last ? " is-in" : ""}`} style={spot} aria-hidden="true" />
             <SectionLink {...link} id={HOME} active={active === HOME} className="home-link panel-id"><Logo />{NAME}</SectionLink>
             <nav aria-label="Main">
               <ul>
@@ -270,17 +271,14 @@ export function Shell({ children }: { children: React.ReactNode }) {
             <ThemeToggle />
           </div>
         </div>
-        <div className="panel-bar" />
       </aside>
 
       {open && <div className="scrim" onClick={close} aria-hidden="true" />}
 
       <div className="main" aria-hidden={open || undefined}>
-        <GridLights />
         {isHome && <Circuit />}
         <Topbar isHome={isHome} atTop={active === HOME} place={place} onNavigate={() => setOpen(false)} />
         <div className={`main-inner${isHome ? " is-home" : ""}`}>{children}</div>
-        <div className="main-bar" />
       </div>
 
       <Dock isHome={isHome} current={current} open={open} menuButton={menuButton} onMenu={() => (open ? close() : setOpen(true))} onNavigate={() => setOpen(false)} />
